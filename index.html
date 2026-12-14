@@ -9,6 +9,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="./icon-16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="RPCA79">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -329,6 +332,9 @@
             </div>
 
             <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+                <button x-show="isMobileDevice && !isStandalone" @click="installApp()" class="h-8 md:h-9 px-3 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/30 active:scale-95 transition" title="ติดตั้งบนหน้าจอโฮม">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i><span>ติดตั้งแอป</span>
+                </button>
                 <button @click="toggleDarkMode" class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-yellow-400 flex items-center justify-center transition border border-slate-200 dark:border-slate-700">
                     <span x-show="darkMode"><i data-lucide="sun" class="w-4 h-4"></i></span>
                     <span x-show="!darkMode"><i data-lucide="moon" class="w-4 h-4"></i></span>
@@ -737,6 +743,50 @@
                     </template>
                 </div>
 
+                <!-- ใช้เงินรุ่นในโอกาสใด -->
+                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-violet-500"></i> ใช้เงินรุ่นในโอกาสใด</h3>
+                        <button x-show="fundIsAdmin" @click="editFundItem('PURPOSE')" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
+                    </div>
+                    <div x-show="fund.items.filter(i => i.kind === 'PURPOSE').length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีรายการ</div>
+                    <div class="space-y-2">
+                        <template x-for="it in fund.items.filter(i => i.kind === 'PURPOSE')" :key="it.id">
+                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-700/40 p-4" :class="it.active ? '' : 'opacity-50'">
+                                <div class="font-bold text-slate-800 dark:text-white" x-text="it.title"></div>
+                                <p x-show="it.description" class="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line" x-text="it.description"></p>
+                                <div x-show="fundIsAdmin" class="flex gap-3 mt-2 text-xs font-bold">
+                                    <button @click="editFundItem('PURPOSE', it)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
+                                    <button @click="deleteFundItem(it)" class="text-red-500 hover:text-red-700">ลบ</button>
+                                    <span x-show="!it.active" class="text-slate-400">(ซ่อนจากสมาชิก)</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <!-- เงื่อนไขการช่วยเหลือ -->
+                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="scale" class="w-5 h-5 text-sky-500"></i> เงื่อนไขการช่วยเหลือ</h3>
+                        <button x-show="fundIsAdmin" @click="editFundItem('CONDITION')" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
+                    </div>
+                    <div x-show="fund.items.filter(i => i.kind === 'CONDITION').length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีเงื่อนไข</div>
+                    <div class="space-y-2">
+                        <template x-for="it in fund.items.filter(i => i.kind === 'CONDITION')" :key="it.id">
+                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-700/40 p-4" :class="it.active ? '' : 'opacity-50'">
+                                <div class="font-bold text-slate-800 dark:text-white" x-text="it.title"></div>
+                                <p x-show="it.description" class="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line" x-text="it.description"></p>
+                                <div x-show="fundIsAdmin" class="flex gap-3 mt-2 text-xs font-bold">
+                                    <button @click="editFundItem('CONDITION', it)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
+                                    <button @click="deleteFundItem(it)" class="text-red-500 hover:text-red-700">ลบ</button>
+                                    <span x-show="!it.active" class="text-slate-400">(ซ่อนจากสมาชิก)</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
                 <!-- การเรียกเก็บเงิน -->
                 <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
                     <div class="flex items-center justify-between mb-3">
@@ -1109,6 +1159,17 @@
         </div>
     </div>
 
+    <div x-show="showInstallBanner && isMobileDevice && !isStandalone" x-cloak x-transition
+         class="fixed left-4 right-4 bottom-24 z-[90] max-w-md mx-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-4 flex items-center gap-3">
+        <img src="./icon-192.png" alt="" class="w-11 h-11 rounded-xl shrink-0 border border-slate-200 dark:border-slate-700">
+        <div class="min-w-0 flex-1">
+            <div class="font-bold text-sm text-slate-800 dark:text-white leading-tight">ติดตั้งแอปบนหน้าจอโฮม</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">เปิดสมุดโทรศัพท์และเงินรุ่นได้ในแตะเดียว เหมือนแอปทั่วไป</div>
+        </div>
+        <button @click="installApp()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow active:scale-95 transition shrink-0">ติดตั้ง</button>
+        <button @click="dismissInstallBanner()" class="text-slate-400 hover:text-slate-600 shrink-0 p-1" title="ปิด"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
     <nav class="mobile-bottom-nav">
         <div class="flex max-w-lg mx-auto">
             <button @click="switchPage('directory')" class="mobile-nav-item" :class="currentPage === 'directory' ? 'active' : ''">
@@ -1173,6 +1234,8 @@
                 currentPage: 'directory', config: {}, positions: [], users: [],
                 editProfileModalOpen: false, isSavingProfile: false, adminTab: 'users', adminModalOpen: false, adminModalAction: 'CREATE', adminFormData: {id:'', name:'', code:'', region:''}, directoryViewMode: localStorage.getItem('dirViewMode') || 'grid',
                 isInitialLoading: true, loginCode: '',
+                installEvent: null, showInstallBanner: false, isStandalone: false,
+                isMobileDevice: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent),
                 docsData: { loaded: false, loading: false, role: null, items: [] }, docsError: '',
                 fund: { loaded: false, loading: false, role: null, items: [], transactions: [], balance: 0, reserved: 0, available: 0, total_in: 0, total_out: 0 },
                 fundDenied: false, fundError: '', fundCodeInput: '',
@@ -1262,6 +1325,66 @@
                     }
                 },
                 docHost(u) { try { return new URL(u).hostname; } catch(e) { return u; } },
+                // ---------------- ติดตั้งบนหน้าจอโฮม (PWA) ----------------
+                // Android Chrome: ใช้ beforeinstallprompt ติดตั้งได้ทันที | iOS Safari และเบราว์เซอร์ในแอป (LINE) ไม่มีอีเวนต์นี้ → แสดงวิธีทำเอง
+                setupInstall() {
+                    try { this.isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e) {}
+                    if (this.isStandalone || !this.isMobileDevice) return;
+                    let dismissed = false;
+                    try { dismissed = !!localStorage.getItem('installBannerDismissed'); } catch(e) {}
+                    window.addEventListener('beforeinstallprompt', e => {
+                        e.preventDefault();
+                        this.installEvent = e;
+                        if (!dismissed) this.showInstallBanner = true;
+                    });
+                    window.addEventListener('appinstalled', () => {
+                        this.isStandalone = true; this.showInstallBanner = false; this.installEvent = null;
+                    });
+                    if (!('onbeforeinstallprompt' in window) && !dismissed) this.showInstallBanner = true;
+                },
+                dismissInstallBanner() {
+                    this.showInstallBanner = false;
+                    try { localStorage.setItem('installBannerDismissed', '1'); } catch(e) {}
+                },
+                async installApp() {
+                    if (this.installEvent) {
+                        try {
+                            this.installEvent.prompt();
+                            const choice = await this.installEvent.userChoice;
+                            this.installEvent = null;
+                            if (choice && choice.outcome === 'accepted') this.showInstallBanner = false;
+                            return;
+                        } catch(e) { /* fall through to manual guide */ }
+                    }
+                    this.showInstallGuide();
+                },
+                showInstallGuide() {
+                    const ua = navigator.userAgent;
+                    const inLine = /Line\//i.test(ua);
+                    const ios = /iPhone|iPad|iPod/i.test(ua);
+                    const android = /Android/i.test(ua);
+                    const ol = items => `<ol style="text-align:left;padding-left:20px;margin:6px 0;line-height:1.7">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
+                    const iosBlock = `<div style="margin-top:12px"><b>iPhone / iPad (Safari)</b>${ol([
+                        'เปิดลิงก์นี้ใน <b>Safari</b>',
+                        'กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่างจอ',
+                        'เลื่อนลงแล้วเลือก <b>เพิ่มลงในหน้าจอโฮม</b> (Add to Home Screen)',
+                        'กด <b>เพิ่ม</b> มุมขวาบน'
+                    ])}</div>`;
+                    const androidBlock = `<div style="margin-top:12px"><b>Android (Chrome)</b>${ol([
+                        'เปิดลิงก์นี้ใน <b>Chrome</b>',
+                        'กดเมนู <b>⋮</b> มุมขวาบน',
+                        'เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>',
+                        'กด <b>ติดตั้ง</b>'
+                    ])}</div>`;
+                    const lineWarn = inLine ? `<div style="background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;text-align:left;font-size:14px;margin-bottom:4px">⚠️ ตอนนี้เปิดอยู่ในแอป LINE ซึ่งติดตั้งจากตรงนี้ไม่ได้ กดปุ่ม <b>⋯</b> มุมขวาบน แล้วเลือก <b>เปิดในเบราว์เซอร์</b> (Safari / Chrome) ก่อน แล้วทำตามขั้นตอนด้านล่าง</div>` : '';
+                    const note = `<div style="margin-top:12px;font-size:12px;color:#64748b;text-align:left">เปิดครั้งแรกจากไอคอนบนหน้าจอโฮม อาจต้องเข้าสู่ระบบอีกหนึ่งครั้ง</div>`;
+                    Swal.fire({
+                        title: 'ติดตั้งบนหน้าจอโฮม',
+                        html: lineWarn + (ios ? iosBlock : android ? androidBlock : iosBlock + androidBlock) + note,
+                        confirmButtonText: 'เข้าใจแล้ว', confirmButtonColor: '#2563eb'
+                    });
+                },
+
                 async loadDocs() {
                     if (!db || !this.user.id) return;
                     this.docsError = '';
@@ -1305,17 +1428,19 @@
                 },
                 async editFundItem(kind, it = null) {
                     const isW = kind === 'WELFARE';
+                    const simple = kind === 'PURPOSE' || kind === 'CONDITION';   // หัวข้อ + รายละเอียดอย่างเดียว
+                    const label = { COLLECTION: 'การเรียกเก็บเงิน', WELFARE: 'สวัสดิการ', PURPOSE: 'โอกาสที่ใช้เงินรุ่น', CONDITION: 'เงื่อนไขการช่วยเหลือ' }[kind];
                     const v = it || {};
                     const e = s => this.escHtml(s);
                     const inp = 'class="swal2-input" style="margin:6px 0;width:100%;box-sizing:border-box"';
                     const area = 'class="swal2-textarea" style="margin:6px 0;width:100%;box-sizing:border-box"';
                     const { value } = await Swal.fire({
-                        title: (it ? 'แก้ไข' : 'เพิ่ม') + (isW ? 'สวัสดิการ' : 'การเรียกเก็บเงิน'),
+                        title: (it ? 'แก้ไข' : 'เพิ่ม') + label,
                         html: `<input id="fi-title" ${inp} placeholder="หัวข้อ" value="${e(v.title)}">`
-                            + `<input id="fi-amount" ${inp} type="number" inputmode="decimal" min="0" step="any" placeholder="${isW ? 'วงเงินช่วยเหลือ (บาท)' : 'จำนวนเงินต่อคน (บาท)'}" value="${v.amount == null ? '' : e(v.amount)}">`
-                            + (isW ? '' : `<input id="fi-due" ${inp} type="date" value="${e(v.due_date || '')}">`)
-                            + `<textarea id="fi-desc" ${area} rows="2" placeholder="รายละเอียด">${e(v.description)}</textarea>`
-                            + `<textarea id="fi-cond" ${area} rows="3" placeholder="เงื่อนไข">${e(v.conditions)}</textarea>`
+                            + (simple ? '' : `<input id="fi-amount" ${inp} type="number" inputmode="decimal" min="0" step="any" placeholder="${isW ? 'วงเงินช่วยเหลือ (บาท)' : 'จำนวนเงินต่อคน (บาท)'}" value="${v.amount == null ? '' : e(v.amount)}">`)
+                            + ((isW || simple) ? '' : `<input id="fi-due" ${inp} type="date" value="${e(v.due_date || '')}">`)
+                            + `<textarea id="fi-desc" ${area} rows="${simple ? 4 : 2}" placeholder="รายละเอียด">${e(v.description)}</textarea>`
+                            + (simple ? '' : `<textarea id="fi-cond" ${area} rows="3" placeholder="เงื่อนไข">${e(v.conditions)}</textarea>`)
                             + `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input id="fi-active" type="checkbox" ${v.active === false ? '' : 'checked'}> แสดงให้สมาชิกเห็น</label>`,
                         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#2563eb',
                         preConfirm: () => {
@@ -1323,10 +1448,10 @@
                             if (!title) { Swal.showValidationMessage('กรุณากรอกหัวข้อ'); return false; }
                             return {
                                 id: it ? it.id : null, kind, title,
-                                amount: document.getElementById('fi-amount').value,
-                                due_date: isW ? '' : document.getElementById('fi-due').value,
+                                amount: simple ? '' : document.getElementById('fi-amount').value,
+                                due_date: (isW || simple) ? '' : document.getElementById('fi-due').value,
                                 description: document.getElementById('fi-desc').value,
-                                conditions: document.getElementById('fi-cond').value,
+                                conditions: simple ? '' : document.getElementById('fi-cond').value,
                                 active: document.getElementById('fi-active').checked
                             };
                         }
@@ -1524,6 +1649,7 @@
                     this.initRealtime();
                     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.fetchData(); });
                     this.initLiff();
+                    this.setupInstall();
                     this.$watch('currentPage', p => { if (p === 'fund') this.loadFund(); else if (p === 'docs') this.loadDocs(); });
                     this.$watch('lineProfile', () => { if (this.currentPage === 'fund') this.loadFund(); else if (this.currentPage === 'docs') this.loadDocs(); });
                     setInterval(() => { if (!document.hidden) this.fetchData(); }, 60000);
