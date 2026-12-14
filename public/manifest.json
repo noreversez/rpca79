@@ -1,7 +1,7 @@
 {
-  "name": "RPCA 79 Selection",
+  "name": "RPCA 79 สมุดโทรศัพท์และเงินรุ่น",
   "short_name": "RPCA79",
-  "description": "ระบบเลือกตำแหน่งของ นรต. รุ่นที่ 79",
+  "description": "สมุดโทรศัพท์และรายละเอียดเงินรุ่น นรต. รุ่นที่ 79",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0f172a",

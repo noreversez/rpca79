@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title>RPCA79 - ระบบทดลองเลือกตำแหน่ง</title>
+    <title>RPCA79 - สมุดโทรศัพท์และเงินรุ่น</title>
     <meta name="theme-color" content="#1e293b">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
@@ -297,7 +297,6 @@
 </head>
 
 <body class="text-slate-800 dark:text-slate-100 bg-pattern min-h-screen transition-colors duration-300"
-      :class="{ 'printing-summary': printReady }"
       x-init="initApp()"
       x-cloak
       @touchstart="touchStartY = $event.touches[0].clientY"
@@ -327,33 +326,6 @@
                         </span>
                     </div>
                 </div>
-            </div>
-
-            <div x-show="!isMyTurn && config.current_queue" class="flex-1 max-w-2xl flex items-center justify-between bg-slate-100/70 dark:bg-slate-800/70 rounded-full px-3 md:px-5 py-1.5 border border-slate-200/80 dark:border-slate-700/80 transition-all mx-1 md:mx-4">
-                <div class="flex items-center gap-2 md:gap-4">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] md:text-xs font-bold text-slate-500 dark:text-slate-400">คิวปัจจุบัน</span>
-                        <span class="text-base md:text-lg font-black text-blue-600 dark:text-blue-400" x-text="config.current_queue"></span>
-                    </div>
-                    <div x-show="user.id && user.role === 'USER' && user.status !== 'SELECTED'" class="hidden sm:flex items-center gap-1.5 border-l border-slate-300 dark:border-slate-600 pl-2 md:pl-4">
-                        <span class="text-[10px] md:text-xs font-bold text-slate-500 dark:text-slate-400">คิวคุณ</span>
-                        <span class="text-sm md:text-base font-black text-slate-700 dark:text-slate-200" x-text="user.id"></span>
-                        <span x-show="!isInitialLoading && parseInt(user.id) > parseInt(config.current_queue)" class="hidden lg:inline ml-1 text-[10px] font-bold bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded">
-                            อีก <span x-text="Math.max(0, parseInt(user.id) - parseInt(config.current_queue))"></span> คิว
-                        </span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0 ml-2">
-                    <span class="text-[9px] md:text-[10px] font-bold text-slate-500 dark:text-slate-400"><span x-text="positions.filter(p=>p[3]!=='AVAILABLE').length"></span>/<span x-text="positions.length"></span></span>
-                    <div class="w-12 md:w-24 h-1.5 md:h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div class="h-full bg-blue-500 rounded-full transition-all duration-700" :style="'width:' + progressPercent + '%'"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div x-show="isMyTurn" @click="myTurnSheetOpen = true" class="flex-1 max-w-xl flex items-center justify-center bg-gradient-to-r from-green-500 to-emerald-600 rounded-full px-4 py-1.5 shadow-md shadow-green-500/30 cursor-pointer animate-pulse mx-1 md:mx-4">
-                <i data-lucide="bell-ring" class="w-4 h-4 text-white mr-1.5 shrink-0"></i>
-                <span class="text-[11px] md:text-sm font-black text-white truncate">ถึงคิวคุณแล้ว! เลือกเลย →</span>
             </div>
 
             <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
@@ -595,613 +567,16 @@
         </div>
     </div>
 
-    <div x-show="currentPage === 'home'" class="animate-enter safe-pb">
-        <div class="container mx-auto px-4 pb-28 grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
-            <div class="space-y-4 order-1 lg:order-2" :class="sidebarCollapsed ? 'hidden' : 'lg:col-span-4'">
-                 <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-lg p-5 border border-slate-100 dark:border-slate-700">
-                    <div x-show="!user.id" class="text-center py-4">
-                        <i data-lucide="user-check" class="w-12 h-12 text-blue-500 mx-auto mb-2 opacity-50"></i>
-                        <p class="text-sm font-bold text-slate-500">กรุณาเข้าสู่ระบบผ่านเมนู Login</p>
-                        <button @click="switchPage('login')" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-md">ไปหน้าเข้าสู่ระบบ</button>
-                    </div>
-                    <div x-show="user.id">
-                        <div class="flex justify-between items-center mb-4">
-                            <div class="flex items-center gap-3">
-                                <template x-if="user.pictureUrl">
-                                    <img :src="user.pictureUrl" class="w-12 h-12 rounded-full border-2 border-blue-500 object-cover shadow-sm">
-                                </template>
-                                <template x-if="!user.pictureUrl">
-                                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-md" x-text="user.role === 'ADMIN' ? 'AD' : user.id"></div>
-                                </template>
-                                <div>
-                                    <div class="font-bold text-slate-800 dark:text-white text-sm" x-text="user.name"></div>
-                                    <div class="text-[10px] bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded text-slate-500 dark:text-slate-300" x-text="user.status"></div>
-                                </div>
-                            </div>
-                            <button @click="logout" class="text-red-500 bg-red-50 dark:bg-red-900/30 w-8 h-8 rounded-full flex items-center justify-center"><i data-lucide="power" class="w-4 h-4"></i></button>
-                        </div>
-                        <div x-show="user.lineLinked" class="mb-3 flex items-center justify-between bg-green-50 dark:bg-green-900/20 p-3 rounded-xl border border-green-100 dark:border-green-800/50">
-                            <div class="flex items-center gap-2">
-                                <i data-lucide="check-circle-2" class="w-5 h-5 text-green-600"></i>
-                                <div class="text-xs">
-                                    <div class="font-bold text-green-700 dark:text-green-400">เชื่อมต่อ LINE แล้ว</div>
-                                    <div class="text-green-600/80 dark:text-green-500 truncate max-w-[120px]" x-text="user.lineDisplayName || 'สำเร็จ'"></div>
-                                </div>
-                            </div>
-                            <button @click="unlinkLine()" class="text-[10px] bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 px-3 py-2 rounded-lg font-bold hover:bg-red-200 dark:hover:bg-red-900 transition flex items-center gap-1 shadow-sm">
-                                <i data-lucide="link-2-off" class="w-3.5 h-3.5"></i> ยกเลิกผูก
-                            </button>
-                        </div>
-                        <div x-show="isMyTurn" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white p-4 rounded-2xl text-center shadow-lg animate-pulse cursor-pointer" @click="myTurnSheetOpen = true">ถึงคิวของคุณแล้ว! กดเลือกตำแหน่งได้เลย</div>
-                        
-                        <div x-show="!isMyTurn && user.status === 'WAITING' && parseInt(user.id) > parseInt(config.current_queue)" class="bg-slate-50 dark:bg-slate-700 p-4 rounded-2xl text-center">
-                            <p class="text-slate-500 dark:text-slate-300 font-bold text-xs">รออีก <span class="text-xl text-blue-600 dark:text-blue-400 mx-1" x-text="Math.max(0, parseInt(user.id) - parseInt(config.current_queue))"></span> คิว</p>
-                        </div>
-                        <div x-show="!isMyTurn && user.status === 'WAITING' && parseInt(user.id) === parseInt(config.current_queue)" class="bg-red-50 dark:bg-red-900/30 p-4 rounded-2xl text-center border border-red-100 dark:border-red-900/50">
-                            <p class="text-red-600 dark:text-red-400 font-bold text-xs flex items-center justify-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5"></i> ถึงคิวแล้ว แต่ระบบถูกพักชั่วคราว</p>
-                        </div>
-                        
-                        <div x-show="user.status === 'SELECTED'" class="mb-6 animate-enter">
-                            <div class="story-card-bg rounded-3xl p-1 shadow-2xl relative overflow-hidden text-left border border-slate-700 mt-2">
-                                <div class="absolute -top-10 -right-10 w-32 h-32 bg-white opacity-5 rounded-full blur-2xl pointer-events-none"></div>
-                                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-500 opacity-20 rounded-full blur-2xl pointer-events-none"></div>
-                                <div class="bg-slate-900/60 backdrop-blur-md rounded-[22px] p-6 text-white relative z-10 border border-white/10">
-                                    <div class="flex justify-between items-start mb-5">
-                                        <div>
-                                            <div class="text-[9px] font-bold text-blue-300 uppercase tracking-widest mb-1 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ระบบทดลองเลือกตำแหน่ง</div>
-                                            <div class="text-xl font-black leading-tight" x-text="user.name"></div>
-                                            <div class="text-xs text-slate-300 mt-1">คิวที่ <span class="font-bold text-white text-sm" x-text="user.id"></span></div>
-                                        </div>
-                                        <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center shrink-0 border border-white/20">
-                                            <i data-lucide="award" class="w-6 h-6 text-yellow-400"></i>
-                                        </div>
-                                    </div>
-                                    <div class="bg-black/40 rounded-xl p-4 border border-white/5 mb-4">
-                                        <div class="text-[10px] text-slate-400 uppercase tracking-widest mb-1">ตำแหน่งที่ได้รับ</div>
-                                        <div class="font-bold text-lg text-blue-300 leading-tight mb-2" x-text="positions.find(p => String(p[4]) === String(user.id)) ? positions.find(p => String(p[4]) === String(user.id))[1] : '-'"></div>
-                                        <div class="flex items-center gap-1.5 text-xs font-bold text-slate-300 bg-white/10 w-fit px-2 py-1 rounded">
-                                            <i data-lucide="map-pin" class="w-3 h-3"></i> 
-                                            <span x-text="positions.find(p => String(p[4]) === String(user.id)) ? positions.find(p => String(p[4]) === String(user.id))[2] : '-'"></span>
-                                        </div>
-                                    </div>
-                                    <div class="text-[10px] text-slate-400 text-center">บันทึกข้อมูลเรียบร้อยแล้ว กรุณารอประกาศอย่างเป็นทางการ</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
-                    <h3 class="font-bold text-slate-700 dark:text-slate-300 mb-4 text-xs uppercase tracking-wider flex items-center gap-2"><i data-lucide="list-ordered" class="w-4 h-4 text-blue-500"></i> ลำดับคิวปัจจุบัน</h3>
-                    <div class="space-y-3 relative">
-                        <div class="absolute left-[1.1rem] top-3 bottom-3 w-0.5 bg-slate-100 dark:bg-slate-700"></div>
-                        <div class="relative flex items-center gap-3 p-2 opacity-50"><div class="w-9 h-9 rounded-full bg-white dark:bg-slate-700 border-2 border-slate-200 dark:border-slate-600 flex items-center justify-center z-10 text-slate-400 font-bold"><i data-lucide="check" class="w-4 h-4"></i></div><div><div class="text-[9px] uppercase font-bold text-slate-400">Previous</div><div class="text-xs font-bold text-slate-700 dark:text-slate-300" x-text="prevUser ? prevUser.name : '-'"></div></div></div>
-                        <div class="relative flex items-center gap-3 bg-white dark:bg-slate-700 p-3 rounded-2xl shadow-md border-l-4 border-blue-500 z-10"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center font-bold text-base shadow-lg animate-pulse"><span x-text="config.current_queue || '?'"></span></div><div><div class="text-[9px] uppercase font-bold text-blue-600 dark:text-blue-400">Now Selecting</div><div class="text-sm font-bold text-slate-800 dark:text-white leading-tight" x-text="currentUserObj ? currentUserObj.name : 'Waiting...'"></div></div></div>
-                        <div class="relative flex items-center gap-3 p-2 opacity-60"><div class="w-9 h-9 rounded-full bg-white dark:bg-slate-700 border-2 border-green-200 dark:border-green-900 flex items-center justify-center z-10 text-green-600 dark:text-green-400 font-bold"><i data-lucide="arrow-down" class="w-4 h-4"></i></div><div><div class="text-[9px] uppercase font-bold text-green-600 dark:text-green-400">Next</div><div class="text-xs font-bold text-slate-700 dark:text-slate-300" x-text="nextUser ? nextUser.name : '-'"></div></div></div>
-                    </div>
-                </div>
-
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
-                    <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-slate-700 dark:text-slate-300 text-xs uppercase tracking-wider flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-blue-500"></i> ล่าสุด (5 รายการ)</h3></div>
-                    <div class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-                        <template x-for="log in serverLogs.slice(0, 5)" :key="log[0] + log[1]">
-                            <div class="flex items-center gap-3 p-2 bg-slate-50 dark:bg-slate-700 rounded-xl">
-                                <div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold text-[10px]" x-text="log[1]"></div>
-                                <div class="flex-1 min-w-0"><div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" x-text="log[2]"></div><div class="flex items-center gap-1.5"><div class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate" x-text="log[4]"></div><span class="text-[9px] bg-slate-200 dark:bg-slate-600 text-slate-600 dark:text-slate-300 px-1.5 rounded" x-text="log[5]"></span></div></div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-6 order-2 lg:order-1" :class="sidebarCollapsed ? 'lg:col-span-12' : 'lg:col-span-8'">
-                <div class="bg-white dark:bg-slate-800 rounded-2xl p-3 shadow-sm border border-slate-100 dark:border-slate-700">
-                    <div class="flex justify-between items-center" :class="bureauSelectorCollapsed ? '' : 'mb-2'">
-                        <h3 class="font-bold text-xs text-slate-800 dark:text-slate-200 flex items-center gap-1.5"><i data-lucide="network" class="w-3.5 h-3.5 text-blue-600"></i> เลือกกองบัญชาการ (ภาค)</h3>
-                        <div class="flex items-center gap-1.5">
-                            <button x-show="filterRegion" class="text-[10px] font-bold text-red-500 bg-red-50 dark:bg-red-900/30 px-2 py-1 rounded-lg hover:bg-red-100 transition flex items-center" @click="filterRegion=''">ล้างตัวกรอง <i data-lucide="x" class="w-3 h-3 ml-1"></i></button>
-                            <button @click="toggleBureauSelector()" class="flex text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition items-center gap-1"
-                                :title="bureauSelectorCollapsed ? 'แสดงรายภาค' : 'ย่อรายภาค'">
-                                <i data-lucide="chevron-down" class="w-3 h-3 transition-transform duration-300" :class="bureauSelectorCollapsed ? '' : 'rotate-180'"></i>
-                            </button>
-                            <button @click="toggleSidebar()" class="flex text-[10px] font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-700/50 px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition items-center gap-1" :title="sidebarCollapsed ? 'แสดงแผงข้อมูล' : 'ซ่อนแผงข้อมูล'">
-                                <i data-lucide="chevron-right" class="w-3 h-3 transition-transform duration-300" :class="sidebarCollapsed ? '' : 'rotate-180'"></i>
-                                <span x-text="sidebarCollapsed ? 'แสดงแผง' : 'ซ่อนแผง'"></span>
-                            </button>
-                        </div>
-                    </div>
-                    <template x-if="!bureauSelectorCollapsed">
-                    <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11 gap-1.5">
-                        <template x-for="bureau in uniqueRegions" :key="bureau">
-                            <button @click="filterRegion = (filterRegion === bureau ? '' : bureau)" :class="filterRegion === bureau ? 'active ring-2 ring-blue-500' : 'bg-slate-50 dark:bg-slate-700/50'" class="bureau-card rounded-lg px-1.5 py-1.5 flex flex-col items-center justify-center gap-0.5 relative overflow-hidden group">
-                                <span class="text-xs font-black text-slate-700 dark:text-slate-200 group-hover:text-blue-600 transition-colors" x-text="bureau"></span>
-                                <span class="text-[8px] font-bold text-slate-400 dark:text-slate-500" x-text="getRegionStats(bureau).taken + '/' + getRegionStats(bureau).total"></span>
-                                <div class="w-full bg-slate-200 dark:bg-slate-600 h-1 rounded-full overflow-hidden"><div class="h-full bg-blue-500 transition-all duration-500" :style="'width: ' + getRegionStats(bureau).percent + '%'"></div></div>
-                            </button>
-                        </template>
-                    </div>
-                    </template>
-                </div>
-
-                <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-700 space-y-4">
-                    <div class="flex flex-col md:flex-row gap-3">
-                        <div class="relative flex-1 flex items-center">
-                            <i data-lucide="search" class="absolute left-3.5 text-slate-400 w-4 h-4"></i>
-                            <input x-model="search" type="text" placeholder="ค้นหาหน่วยงาน..." class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-700 dark:text-white border-none rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-sm font-medium">
-                            <button x-show="search.length > 0" @click="search = ''" class="absolute right-3.5 text-slate-400 hover:text-slate-600"><i data-lucide="x-circle" class="w-4 h-4"></i></button>
-                        </div>
-                        <div class="flex gap-2 overflow-x-auto custom-scrollbar pb-2">
-                            <div class="bg-slate-100 dark:bg-slate-700 p-1 rounded-xl flex shrink-0">
-                                <button @click="viewMode = 'grid'; localStorage.setItem('viewMode', 'grid')" :class="viewMode === 'grid' ? 'bg-white dark:bg-slate-600 shadow text-blue-600 dark:text-blue-400' : 'text-slate-400'" class="w-9 h-full rounded-lg transition flex items-center justify-center" title="มุมมองการ์ด"><i data-lucide="layout-grid" class="w-4 h-4"></i></button>
-                                <button @click="viewMode = 'list'; localStorage.setItem('viewMode', 'list')" :class="viewMode === 'list' ? 'bg-white dark:bg-slate-600 shadow text-blue-600 dark:text-blue-400' : 'text-slate-400'" class="w-9 h-full rounded-lg transition flex items-center justify-center" title="มุมมองรายการ"><i data-lucide="list" class="w-4 h-4"></i></button>
-                                <button @click="viewMode = 'region'; localStorage.setItem('viewMode', 'region')" :class="viewMode === 'region' ? 'bg-white dark:bg-slate-600 shadow text-blue-600 dark:text-blue-400' : 'text-slate-400'" class="w-9 h-full rounded-lg transition flex items-center justify-center" title="มุมมองรายภาค"><i data-lucide="layout-template" class="w-4 h-4"></i></button>
-                            </div>
-                            <button @click="filterStatus = (filterStatus === 'WISHLIST' ? 'ALL' : 'WISHLIST')" :class="filterStatus === 'WISHLIST' ? 'bg-yellow-400 text-white shadow-lg' : 'bg-slate-50 dark:bg-slate-700 text-slate-500'" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1"><i data-lucide="star" class="w-3 h-3"></i> ที่ติดดาว</button>
-                            <button @click="filterStatus = (filterStatus === 'TAKEN' ? 'ALL' : 'TAKEN')" :class="filterStatus === 'TAKEN' ? 'bg-slate-800 text-white dark:bg-slate-600' : 'bg-slate-50 dark:bg-slate-700 text-slate-500'" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3"></i> เลือกแล้ว</button>
-                            <button @click="filterStatus = (filterStatus === 'AVAILABLE' ? 'ALL' : 'AVAILABLE')" :class="filterStatus === 'AVAILABLE' ? 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400' : 'bg-slate-50 dark:bg-slate-700 text-slate-500'" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ว่าง</button>
-                        </div>
-                    </div>
-                    
-                    <div class="min-h-[50vh]">
-                        <div x-show="isInitialLoading" class="space-y-3">
-                            <div class="bg-white/50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-200/50 dark:border-slate-700/50">
-                                <div class="flex items-center gap-2 mb-3">
-                                    <div class="skeleton w-1 h-4 rounded-full"></div>
-                                    <div class="skeleton h-4 w-20 rounded"></div>
-                                </div>
-                                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-                                    <template x-for="i in [1,2,3,4,5,6]" :key="i">
-                                        <div class="rounded-lg p-3 border border-slate-100 dark:border-slate-700 space-y-2">
-                                            <div class="skeleton h-3 w-12 rounded"></div>
-                                            <div class="skeleton h-4 w-full rounded"></div>
-                                            <div class="skeleton h-3 w-3/4 rounded"></div>
-                                            <div class="skeleton h-9 w-full rounded-md mt-1"></div>
-                                        </div>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div x-show="!isInitialLoading && (filterRegion || filterStatus !== 'ALL' || search)" class="flex items-center gap-2 flex-wrap mb-3 px-1">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">กำลังกรอง:</span>
-                            <span x-show="filterRegion" class="filter-chip">
-                                <i data-lucide="map-pin" class="w-3 h-3"></i>
-                                <span x-text="filterRegion"></span>
-                                <button @click="filterRegion = ''" title="ลบตัวกรอง">×</button>
-                            </span>
-                            <span x-show="filterStatus === 'AVAILABLE'" class="filter-chip" style="background:#dcfce7;color:#15803d;">
-                                <i data-lucide="check-circle-2" class="w-3 h-3"></i>
-                                <span>ว่างเท่านั้น</span>
-                                <button @click="filterStatus = 'ALL'" style="background:#86efac;color:#15803d;">×</button>
-                            </span>
-                            <span x-show="filterStatus === 'TAKEN'" class="filter-chip" style="background:#f1f5f9;color:#475569;">
-                                <i data-lucide="lock" class="w-3 h-3"></i>
-                                <span>เลือกแล้ว</span>
-                                <button @click="filterStatus = 'ALL'" style="background:#cbd5e1;color:#475569;">×</button>
-                            </span>
-                            <span x-show="filterStatus === 'WISHLIST'" class="filter-chip" style="background:#fef9c3;color:#92400e;">
-                                <i data-lucide="star" class="w-3 h-3"></i>
-                                <span>ที่ติดดาว</span>
-                                <button @click="filterStatus = 'ALL'" style="background:#fde68a;color:#92400e;">×</button>
-                            </span>
-                            <span x-show="search" class="filter-chip" style="background:#f3e8ff;color:#7c3aed;">
-                                <i data-lucide="search" class="w-3 h-3"></i>
-                                <span>"</span><span x-text="search"></span><span>"</span>
-                                <button @click="search = ''" style="background:#d8b4fe;color:#7c3aed;">×</button>
-                            </span>
-                            <button @click="filterRegion=''; filterStatus='ALL'; search='';" class="text-[10px] font-bold text-red-500 hover:text-red-700 underline ml-1">ล้างทั้งหมด</button>
-                        </div>
-                        
-                        <div x-show="!isInitialLoading && viewMode === 'grid'" class="space-y-4">
-                            <template x-for="group in groupedPositions" :key="group.name">
-                                <div class="bg-white/50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-200/50 dark:border-slate-700/50">
-                                    <div class="flex items-center gap-2 mb-2"><span class="w-1 h-4 rounded-full bg-blue-500"></span><h3 class="font-bold text-sm text-slate-700 dark:text-slate-200" x-text="group.name"></h3><span class="ml-auto text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 px-2 rounded-full" x-text="group.items.length"></span></div>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-                                        <template x-for="pos in group.items" :key="pos[0]">
-                                            <div class="rounded-lg p-3 border-2 relative overflow-hidden card-interaction transition-all"
-                                                 :class="canSelectPosition(pos) ? 'pos-card-my-turn' : (pos[3]==='AVAILABLE' ? 'pos-card-available shadow-sm' : 'pos-card-taken opacity-80')">
-                                                <button @click.stop="toggleWishlist(pos[0])" class="absolute top-2 right-2 z-20 hover:scale-110 transition" :class="isWishlist(pos[0]) ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700 hover:text-yellow-200'"><i data-lucide="star" class="w-4 h-4"></i></button>
-                                                
-                                                <div x-show="canSelectPosition(pos)" class="absolute inset-0 border-2 border-blue-400 rounded-lg animate-pulse pointer-events-none z-10 opacity-50"></div>
-                                                
-                                                <div class="flex justify-between items-start mb-1">
-                                                    <span class="text-[9px] font-bold px-1.5 rounded uppercase tracking-wide flex items-center gap-1"
-                                                          :class="pos[3] === 'AVAILABLE' ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300' : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'">
-                                                        <span x-show="pos[3] === 'AVAILABLE'"><i data-lucide="check-circle-2" class="w-3 h-3 inline"></i></span>
-                                                        <span x-show="pos[3] !== 'AVAILABLE'"><i data-lucide="lock" class="w-3 h-3 inline"></i></span>
-                                                        <span x-text="pos[3] === 'AVAILABLE' ? 'ว่าง' : 'ถูกเลือก'"></span>
-                                                    </span>
-                                                </div>
-                                                
-                                                <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm leading-tight mb-2 pr-6 truncate" x-text="pos[1]" :title="pos[1]"></h3>
-                                                
-                                                <div class="mb-2 min-h-[1.2rem]">
-                                                    <template x-if="pos[3] === 'AVAILABLE'"><div class="flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400"><i data-lucide="map-pin" class="w-3 h-3 text-blue-500"></i> <span x-text="pos[2]"></span></div></template>
-                                                    <template x-if="pos[3] !== 'AVAILABLE'"><div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 bg-slate-200/50 dark:bg-slate-700/50 px-1.5 py-1 rounded w-full"><i data-lucide="user-check" class="w-3 h-3 text-slate-400"></i> <span class="truncate" x-text="getUserName(pos[4])"></span></div></template>
-                                                </div>
-
-                                                <button
-                                                    x-show="canSelectPosition(pos)"
-                                                    @click="confirmSelect(pos)"
-                                                    :disabled="isSubmitting"
-                                                    class="btn-select-main"
-                                                    :class="isSubmitting ? 'opacity-50 cursor-not-allowed' : ''">
-                                                    <span x-show="!isSubmitting"><i data-lucide="check" class="w-4 h-4"></i></span>
-                                                    <span x-show="isSubmitting"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i></span>
-                                                    <span x-text="isSubmitting ? 'กำลังบันทึก...' : 'เลือกตำแหน่งนี้'"></span>
-                                                </button>
-                                                <button x-show="isReservedForOthers(pos)" disabled class="w-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 py-2 rounded-md text-[10px] font-bold border border-amber-200 dark:border-amber-800 cursor-not-allowed">สงวนสำหรับโครงการพิเศษ</button>
-                                                <button x-show="!isMyTurn && pos[3] === 'AVAILABLE'" disabled class="w-full bg-slate-50 dark:bg-slate-700/50 text-slate-400 py-2 rounded-md text-[10px] font-bold border border-slate-200 dark:border-slate-600 cursor-not-allowed">รอคิว</button>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </div>
-                                </div>
-                            </template>
-                        </div>
-                        
-                        <!-- Empty State Grid -->
-                        <div x-show="!isInitialLoading && viewMode === 'grid' && groupedPositions.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
-                            <div class="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-                                <i data-lucide="search-x" class="w-10 h-10 text-slate-300 dark:text-slate-500"></i>
-                            </div>
-                            <p class="font-bold text-slate-500 dark:text-slate-400 text-sm">ไม่พบตำแหน่งที่ตรงกับเงื่อนไขที่เลือก</p>
-                            <p class="text-slate-400 dark:text-slate-500 text-xs mt-1">ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองดูครับ</p>
-                            <button @click="filterRegion=''; filterStatus='ALL'; search='';" class="mt-4 text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 px-4 py-2 rounded-xl transition hover:bg-blue-100">ล้างตัวกรองทั้งหมด</button>
-                        </div>
-
-                        <div x-show="!isInitialLoading && viewMode === 'list'" class="space-y-3">
-                            <template x-for="group in groupedPositions" :key="group.name">
-                                <div class="space-y-1.5">
-                                    <div class="sticky top-[4rem] z-20 bg-slate-100/95 dark:bg-slate-800/95 backdrop-blur px-2 py-1 rounded text-[10px] font-bold uppercase text-slate-500 flex justify-between shadow-sm"><span x-text="group.name"></span><span x-text="group.items.length"></span></div>
-                                    <template x-for="pos in group.items" :key="pos[0]">
-                                        <div class="bg-white dark:bg-slate-800 rounded-lg p-2 flex items-center gap-2 border border-slate-100 dark:border-slate-700 shadow-sm" :class="pos[3] !== 'AVAILABLE' ? 'opacity-75 bg-slate-50 dark:bg-slate-900' : ''">
-                                            <div class="w-8 h-8 rounded flex items-center justify-center shrink-0" :class="pos[3] === 'AVAILABLE' ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' : 'bg-slate-200 dark:bg-slate-700 text-slate-400'"><i data-lucide="building" class="w-4 h-4"></i></div>
-                                            <div class="min-w-0 flex-1">
-                                                <div class="flex justify-between items-center">
-                                                    <h4 class="font-bold text-slate-800 dark:text-slate-100 text-xs truncate" x-text="pos[1]"></h4>
-                                                    <button @click.stop="toggleWishlist(pos[0])" :class="isWishlist(pos[0]) ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700'"><i data-lucide="star" class="w-3 h-3"></i></button>
-                                                </div>
-                                                <div class="text-[9px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                                                    <span class="bg-slate-100 dark:bg-slate-700 px-1 rounded" x-text="pos[2]"></span>
-                                                    <span x-show="pos[3] !== 'AVAILABLE'" class="text-slate-500 dark:text-slate-400 flex items-center truncate"><i data-lucide="user-check" class="w-3 h-3 mr-0.5"></i> <span class="font-bold text-slate-700 dark:text-slate-300" x-text="getUserName(pos[4])"></span></span>
-                                                </div>
-                                            </div>
-                                            <div class="w-20 shrink-0">
-                                                <button x-show="canSelectPosition(pos)" @click="confirmSelect(pos)" :disabled="isSubmitting" class="w-full bg-blue-600 text-white py-1.5 rounded text-[10px] font-bold shadow-sm disabled:opacity-50">
-                                                    <span x-text="isSubmitting ? '...' : 'เลือก'"></span>
-                                                </button>
-                                                <button x-show="isReservedForOthers(pos)" disabled title="สงวนสำหรับโครงการพิเศษ" class="w-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 py-1.5 rounded text-[9px] font-bold border border-amber-200 dark:border-amber-800 leading-tight">สงวนพิเศษ</button>
-                                                <button x-show="!isMyTurn && pos[3] === 'AVAILABLE'" disabled class="w-full bg-slate-100 dark:bg-slate-700 text-slate-400 py-1.5 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-600">รอ</button>
-                                            </div>
-                                        </div>
-                                    </template>
-                                </div>
-                            </template>
-                        </div>
-
-                        <!-- Empty State List -->
-                        <div x-show="!isInitialLoading && viewMode === 'list' && groupedPositions.length === 0" class="flex flex-col items-center justify-center py-20 text-center">
-                            <div class="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mb-4">
-                                <i data-lucide="search-x" class="w-10 h-10 text-slate-300 dark:text-slate-500"></i>
-                            </div>
-                            <p class="font-bold text-slate-500 dark:text-slate-400 text-sm">ไม่พบตำแหน่งที่ตรงกับเงื่อนไขที่เลือก</p>
-                            <button @click="filterRegion=''; filterStatus='ALL'; search='';" class="mt-3 text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400 px-4 py-2 rounded-xl">ล้างตัวกรอง</button>
-                        </div>
-                        
-                        <div x-show="!isInitialLoading && viewMode === 'region'" class="space-y-4">
-                            <div class="grid gap-4" :class="groupedPositions.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'">
-                                <template x-for="group in groupedPositions" :key="group.name">
-                                    <div x-data="{ expanded: groupedPositions.length === 1, get shown() { return this.expanded || groupedPositions.length === 1; } }" class="flex flex-col bg-white dark:bg-slate-800 rounded-xl border-2 border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm transition-all duration-200" :class="shown ? (groupedPositions.length === 1 ? '' : 'col-span-full h-[65vh] min-h-[500px]') : 'h-auto'">
-                                        <div @click="expanded = !expanded" class="cursor-pointer py-2.5 text-center text-white font-bold text-base shadow-sm shrink-0 flex items-center justify-center gap-2 relative" :class="getRegionColorClass(group.name)">
-                                            <i data-lucide="chevron-down" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 transition-transform duration-300" :class="shown ? 'rotate-180' : ''"></i>
-                                            <span x-text="group.name"></span>
-                                            <button @click.stop="fullscreenRegion = group.name; $nextTick(() => lucide.createIcons())" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center transition z-10" title="ดูเต็มจอ">
-                                                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-white"></i>
-                                            </button>
-                                        </div>
-                                        <template x-if="shown"><div class="flex flex-col" :class="groupedPositions.length === 1 ? '' : 'flex-1 min-h-0'">
-                                            <div class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 py-2 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
-                                                <i data-lucide="info" class="w-3 h-3 inline"></i> ภาพรวม: ว่าง <span class="text-green-600 dark:text-green-400" x-text="getRegionStats(group.name).total - getRegionStats(group.name).taken"></span> / เลือกแล้ว <span class="text-slate-700 dark:text-slate-300" x-text="getRegionStats(group.name).taken"></span>
-                                            </div>
-                                            <div class="p-2 bg-slate-50/50 dark:bg-slate-800/50" :class="groupedPositions.length === 1 ? '' : 'flex-1 overflow-y-auto custom-scrollbar'">
-                                                <div class="grid gap-2" :class="groupedPositions.length === 1 ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10' : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8'">
-                                                    <template x-for="pos in group.items" :key="pos[0]">
-                                                        <div class="cursor-pointer hover:scale-105 p-2 border-2 rounded-lg text-center font-bold flex flex-col items-center justify-center min-h-[65px] transition-all leading-tight shadow-sm relative overflow-hidden"
-                                                             :class="pos[3] === 'AVAILABLE' ? 'border-green-500 bg-white dark:bg-slate-800 text-green-600 dark:text-green-400' : 'border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400'">
-                                                            <button @click.stop="toggleWishlist(pos[0])" class="absolute top-1 right-1 z-10 scale-75" :class="isWishlist(pos[0]) ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700 hover:text-yellow-200'"><i data-lucide="star" class="w-4 h-4"></i></button>
-
-                                                            <span class="px-1 w-full text-[10px] md:text-[11px] line-clamp-2" style="word-break: normal; overflow-wrap: anywhere;" x-text="pos[1]" :title="pos[1]"></span>
-                                                            <span x-show="pos[5]" class="text-[8px] font-normal text-slate-400 dark:text-slate-500" x-text="subtextFor(pos)"></span>
-                                                            <span x-show="pos[6]" :title="pos[6]" class="mt-0.5 px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-[7px] font-bold leading-tight">ตำแหน่งพิเศษ</span>
-
-                                                            <div x-show="pos[3] !== 'AVAILABLE'" class="mt-1 w-full bg-red-100 dark:bg-red-900/60 text-red-800 dark:text-red-300 rounded px-1 py-0.5 text-[8.5px] truncate flex items-center justify-center gap-0.5">
-                                                                <i data-lucide="user-check" class="w-2.5 h-2.5 shrink-0"></i> <span class="truncate" x-text="getUserName(pos[4])"></span>
-                                                            </div>
-
-                                                            <div x-show="canSelectPosition(pos)" class="mt-1.5 w-full px-1">
-                                                                <button @click.stop="confirmSelect(pos)" :disabled="isSubmitting" class="bg-blue-600 text-white w-full rounded py-1 text-[9px] shadow-sm hover:bg-blue-700 transition disabled:opacity-50">
-                                                                    <span x-text="isSubmitting ? '...' : 'เลือก'"></span>
-                                                                </button>
-                                                            </div>
-                                                            <div x-show="isReservedForOthers(pos)" class="mt-1.5 w-full px-1">
-                                                                <button disabled title="สงวนสำหรับโครงการพิเศษ" class="w-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 rounded py-1 text-[8px] font-bold border border-amber-200 dark:border-amber-800 leading-tight">สงวนพิเศษ</button>
-                                                            </div>
-                                                            <div x-show="!isMyTurn && pos[3] === 'AVAILABLE'" class="mt-1.5 w-full px-1">
-                                                                <button disabled class="w-full bg-slate-100 dark:bg-slate-700 text-slate-400 rounded py-1 text-[9px] font-bold border border-slate-200 dark:border-slate-600 cursor-not-allowed">รอ</button>
-                                                            </div>
-                                                        </div>
-                                                    </template>
-                                                </div>
-                                            </div>
-                                        </div></template>
-                                    </div>
-                                </template>
-                            </div>
-                        </div>
-                        <div x-show="groupedPositions.length === 0 && !isInitialLoading" class="empty-state">
-                            <div class="empty-state-icon">
-                                <i data-lucide="search-x" class="w-8 h-8"></i>
-                            </div>
-                            <div>
-                                <div class="font-bold text-slate-600 dark:text-slate-300 text-base mb-1">ไม่พบตำแหน่งตามเงื่อนไข</div>
-                                <div class="text-slate-400 text-sm">ลองปรับตัวกรองหรือคำค้นหาใหม่</div>
-                            </div>
-                            <button @click="filterRegion=''; filterStatus='ALL'; search='';" class="mt-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md hover:bg-blue-700 transition">
-                                ล้างตัวกรองทั้งหมด
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-show="currentPage === 'monitor'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
-        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-6 flex items-center gap-2"><i data-lucide="radio" class="w-6 h-6 text-red-500"></i> Live Monitor</h2>
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 md:p-8 shadow-md border border-slate-100 dark:border-slate-700 mb-8 overflow-hidden relative">
-            <div class="text-center mb-6 md:mb-10"><div class="inline-block px-4 py-1 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 dark:text-red-400 text-xs font-bold uppercase tracking-wider animate-pulse">Real-time Feed</div></div>
-            
-            <div class="relative flex items-center justify-center overflow-hidden w-full pb-6 pt-2">
-                <div class="timeline-line"></div>
-                <div class="flex items-center z-10 w-full justify-center px-1 md:px-4 transition-all duration-500 ease-in-out">
-                    
-                    <template x-for="(u, index) in prev3Users" :key="u[0]">
-                        <div class="flex flex-col items-center gap-1 md:gap-2 opacity-50 scale-75 md:scale-90 transition-transform duration-300"
-                             :class="(index === 0 && prev3Users.length === 3) ? 'hidden sm:flex' : ''">
-                            <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl border-2 flex items-center justify-center font-bold shadow-sm transition-all"
-                                 :class="user.id == u[0] ? 'bg-yellow-100 border-yellow-400 text-yellow-700 ring-4 ring-yellow-400/30 scale-110 z-10' : 'bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400'" x-text="u[0]"></div>
-                            <div class="text-[9px] md:text-[10px] font-bold text-slate-400 whitespace-nowrap max-w-[60px] md:max-w-[80px] truncate" x-text="u[1]"></div>
-                        </div>
-                    </template>
-                    
-                    <div class="flex flex-col items-center gap-2 md:gap-3 mx-2 md:mx-4 scale-100 md:scale-110 shrink-0 z-20">
-                        <div class="relative">
-                            <div class="absolute inset-0 bg-blue-500 rounded-2xl blur opacity-30 animate-ping"></div>
-                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center text-2xl md:text-3xl font-black shadow-xl border-4 border-white dark:border-slate-600 relative z-10">
-                                <span x-text="config.current_queue"></span>
-                            </div>
-                        </div>
-                        <div class="text-center">
-                            <div class="text-[10px] md:text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-0.5 md:mb-1">Current</div>
-                            <div class="text-xs md:text-sm font-bold text-slate-800 dark:text-white max-w-[120px] md:max-w-[150px] truncate" x-text="currentUserObj ? currentUserObj.name : 'Waiting...'"></div>
-                        </div>
-                    </div>
-                    
-                    <template x-for="(u, index) in next3Users" :key="u[0]">
-                        <div class="flex flex-col items-center gap-1 md:gap-2 opacity-60 scale-75 md:scale-90 transition-transform duration-300"
-                             :class="index === 2 ? 'hidden sm:flex' : ''">
-                            <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl border-2 flex items-center justify-center font-bold shadow-sm transition-all"
-                                 :class="user.id == u[0] ? 'bg-yellow-100 border-yellow-400 text-yellow-700 ring-4 ring-yellow-400/30 scale-110 z-10' : 'bg-white dark:bg-slate-600 border-green-200 dark:border-green-800 text-green-600 dark:text-green-400'" x-text="u[0]"></div>
-                            <div class="text-[9px] md:text-[10px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap max-w-[60px] md:max-w-[80px] truncate" x-text="u[1]"></div>
-                        </div>
-                    </template>
-                </div>
-            </div>
-            
-        </div>
-            <!-- ===== Live Feed moved here ===== -->
-            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
-                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700">
-                    <div class="flex items-center gap-2">
-                        <span class="relative flex h-2.5 w-2.5">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-                        </span>
-                        <h3 class="font-bold text-lg text-slate-800 dark:text-white">รายการเลือกล่าสุด</h3>
-                    </div>
-                    <span class="text-xs font-bold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded-full" x-text="dashboardList.length + ' รายการ'"></span>
-                </div>
-                <div class="divide-y divide-slate-50 dark:divide-slate-700/50 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                    <template x-for="(item, idx) in dashboardList.slice().reverse()" :key="item.id">
-                        <div class="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition">
-                            <div class="shrink-0 w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-[11px] font-black" x-text="item.id"></div>
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-bold text-slate-700 dark:text-slate-200 truncate" x-text="item.name"></div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400 truncate" x-text="item.pos"></div>
-                            </div>
-                            <div class="shrink-0 text-xs font-bold text-white px-2 py-0.5 rounded-full" :class="getRegionColorClass(item.region)" x-text="item.region"></div>
-                        </div>
-                    </template>
-                    <template x-if="dashboardList.length === 0">
-                        <div class="flex flex-col items-center justify-center py-16 text-slate-300 dark:text-slate-600">
-                            <i data-lucide="clock" class="w-10 h-10 mb-3"></i>
-                            <span class="text-sm font-bold">ยังไม่มีการเลือกตำแหน่ง</span>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-
-    <div id="dashboard-container" x-show="currentPage === 'dashboard'"
-         :class="isDashboardFullscreen ? 'fixed inset-0 z-[100] bg-slate-100 dark:bg-slate-900 p-2 md:p-4 flex flex-col overflow-y-auto' : 'container mx-auto px-4 py-6 pb-28 animate-enter safe-pb'">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 shrink-0">
-            <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="pie-chart" class="w-6 h-6 text-blue-500"></i> สถานะการเลือกตำแหน่ง</h2>
-                <button @click="openAnalysisPage()" class="bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-full font-bold text-xs flex items-center gap-1.5 shadow-sm hover:bg-indigo-200 dark:hover:bg-indigo-900/70 transition shrink-0">
-                    <i data-lucide="search-code" class="w-3.5 h-3.5"></i> วิเคราะห์ตำแหน่ง
-                </button>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-                <div class="bg-blue-600 text-white px-4 py-2 rounded-full font-bold text-sm flex items-center gap-1.5 shadow-sm shrink-0">
-                    <i data-lucide="list-checks" class="w-4 h-4"></i>
-                    <span x-text="positions.filter(p=>p[3]!=='AVAILABLE').length + '/' + positions.length"></span>
-                </div>
-                <div class="px-4 py-2 rounded-full font-bold text-sm flex items-center gap-1.5 shadow-sm shrink-0"
-                     :class="positions.length > 0 && positions.filter(p=>p[3]!=='AVAILABLE').length === positions.length ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'">
-                    <i data-lucide="check-check" class="w-4 h-4" x-show="positions.length > 0 && positions.filter(p=>p[3]!=='AVAILABLE').length === positions.length"></i>
-                    <span x-text="positions.length > 0 && positions.filter(p=>p[3]!=='AVAILABLE').length === positions.length ? 'เสร็จสิ้น' : 'กำลังดำเนินการ'"></span>
-                </div>
-                <button @click="exportSummaryPdf()" class="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 h-10 px-4 rounded-full flex items-center gap-1.5 text-sm font-bold shadow-sm transition hover:bg-emerald-200 dark:hover:bg-emerald-900/70 shrink-0" title="ส่งออกสรุปเป็น PDF">
-                    <i data-lucide="file-down" class="w-4 h-4"></i> PDF
-                </button>
-                <button @click="exportSummaryExcel()" class="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 h-10 px-4 rounded-full flex items-center gap-1.5 text-sm font-bold shadow-sm transition hover:bg-blue-200 dark:hover:bg-blue-900/70 shrink-0" title="ส่งออกสรุปเป็น Excel">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Excel
-                </button>
-                <button @click="toggleDashboardFullscreen()" class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 w-10 h-10 rounded-full flex items-center justify-center shadow-sm transition hover:bg-slate-300 dark:hover:bg-slate-600 shrink-0" title="เต็มจอ">
-                    <span x-show="!isDashboardFullscreen"><i data-lucide="maximize" class="w-4 h-4"></i></span>
-                    <span x-show="isDashboardFullscreen"><i data-lucide="minimize" class="w-4 h-4"></i></span>
-                </button>
-            </div>
-        </div>
-
-        <div x-show="isMyTurn" class="mb-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white p-3 rounded-2xl text-center shadow-lg font-bold text-sm flex items-center justify-center gap-2">
-            <i data-lucide="bell-ring" class="w-4 h-4"></i> ถึงคิวของคุณแล้ว! เลือกตำแหน่งที่ว่างจากภาคไหนก็ได้ด้านล่างนี้
-        </div>
-
-        <!-- ===== SEARCH + FILTER + QUICK JUMP ===== -->
-        <div class="flex flex-col gap-2 mb-4 shrink-0">
-            <div class="flex flex-col sm:flex-row gap-2">
-                <div class="relative flex-1">
-                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
-                    <input x-model="dashboardSearch" type="text" placeholder="ค้นหาหน่วยงาน..." class="w-full pl-10 pr-3 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/40 text-sm font-medium dark:text-white">
-                </div>
-                <select x-model="dashboardFilterRegion" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm font-bold outline-none text-slate-700 dark:text-white shadow-sm focus:ring-2 focus:ring-blue-500 transition shrink-0">
-                    <option value="ALL">แสดงทุกภาค</option>
-                    <template x-for="r in uniqueRegions" :key="r">
-                        <option :value="r" x-text="r"></option>
-                    </template>
-                </select>
-            </div>
-            <div class="flex gap-1.5 overflow-x-auto custom-scrollbar pb-1">
-                <template x-for="r in uniqueRegions" :key="r">
-                    <button @click="scrollToDashboardRegion(r)" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition hover:opacity-80" :class="getRegionColorClass(r)" x-text="r"></button>
-                </template>
-            </div>
-        </div>
-
-        <!-- ===== REGION COLUMNS ===== -->
-        <div class="flex-1 overflow-y-auto no-scrollbar">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 pb-4 items-start">
-                <template x-for="group in dashboardGroupedPositions" :key="group.name">
-                    <div :id="'dash-region-' + group.name" class="flex flex-col bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm scroll-mt-4">
-                        <div class="py-2.5 text-center text-white font-bold text-base shrink-0" :class="getRegionColorClass(group.name)" x-text="group.name"></div>
-                        <div class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 py-1.5 text-center text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
-                            <i data-lucide="info" class="w-3 h-3 inline"></i> เลือกแล้ว <span x-text="getRegionStats(group.name).taken"></span>/<span x-text="getRegionStats(group.name).total"></span> ตำแหน่ง
-                        </div>
-                        <div class="p-2 grid grid-cols-2 gap-1.5">
-                            <template x-for="pos in group.items" :key="pos[0]">
-                                <div @click="openPosDetail(pos)" class="relative cursor-pointer hover:scale-105 p-2 rounded-lg text-center text-[10px] font-bold leading-tight transition"
-                                     :class="pos[3] === 'AVAILABLE' ? 'bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-700 text-green-700 dark:text-green-400' : 'bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400'">
-                                    <button @click.stop="toggleWishlist(pos[0])" class="absolute top-0.5 right-0.5 z-10 scale-75" :class="isWishlist(pos[0]) ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700 hover:text-yellow-200'"><i data-lucide="star" class="w-3.5 h-3.5"></i></button>
-                                    <div class="pr-2" x-text="pos[1]"></div>
-                                    <div x-show="pos[5]" class="text-[8px] font-normal opacity-60" x-text="subtextFor(pos)"></div>
-                                    <div x-show="pos[6]" :title="pos[6]" class="inline-block mt-0.5 px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-[7px] font-bold leading-tight">ตำแหน่งพิเศษ</div>
-                                    <div x-show="pos[3] !== 'AVAILABLE'" class="text-[8.5px] font-normal opacity-80 truncate mt-0.5" x-text="getUserName(pos[4])"></div>
-                                    <button x-show="canSelectPosition(pos)" @click.stop="confirmSelect(pos)" :disabled="isSubmitting" class="mt-1 w-full bg-blue-600 text-white rounded py-1 text-[9px] shadow-sm hover:bg-blue-700 transition disabled:opacity-50">
-                                        <span x-text="isSubmitting ? '...' : 'เลือก'"></span>
-                                    </button>
-                                    <div x-show="isReservedForOthers(pos)" title="สงวนสำหรับโครงการพิเศษ" class="mt-1 w-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 rounded py-1 text-[8px] font-bold border border-amber-200 dark:border-amber-800 text-center leading-tight">สงวนพิเศษ</div>
-                                </div>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-                <div x-show="dashboardGroupedPositions.length === 0" class="empty-state col-span-full">
-                    <div class="empty-state-icon"><i data-lucide="search-x" class="w-8 h-8"></i></div>
-                    <div>
-                        <div class="font-bold text-slate-600 dark:text-slate-300 text-base mb-1">ไม่พบตำแหน่งตามคำค้นหา</div>
-                        <div class="text-slate-400 text-sm">ลองค้นหาด้วยคำอื่น</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <!-- ===== REGION FULLSCREEN MODAL ===== -->
-    <div x-show="fullscreenRegion" class="fixed inset-0 z-[200] bg-slate-100 dark:bg-slate-900 flex flex-col" x-cloak>
-        <!-- Header -->
-        <div class="shrink-0 text-white font-bold text-lg shadow-md flex items-center justify-between px-4 py-3" :class="getRegionColorClass(fullscreenRegion)">
-            <div class="flex items-center gap-3">
-                <i data-lucide="layout-grid" class="w-5 h-5"></i>
-                <span x-text="fullscreenRegion"></span>
-                <span class="text-sm font-normal opacity-80" x-text="'(เลือกแล้ว ' + getRegionStats(fullscreenRegion).taken + '/' + getRegionStats(fullscreenRegion).total + ' ตำแหน่ง)'"></span>
-            </div>
-            <button @click="fullscreenRegion = null" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
-                <i data-lucide="x" class="w-5 h-5 text-white"></i>
-            </button>
-        </div>
-        <!-- Content -->
-        <div class="flex-1 overflow-y-auto p-4">
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-8 gap-3">
-                <template x-for="pos in getPositionsByRegion(fullscreenRegion)" :key="pos[0]">
-                    <div @click="openPosDetail(pos)" class="cursor-pointer hover:scale-105 p-3 border-2 rounded-xl text-center text-xs font-bold flex flex-col items-center justify-center min-h-[70px] transition-all leading-tight shadow-sm relative overflow-hidden"
-                         :class="pos[3] === 'AVAILABLE' ? 'border-green-500 bg-white dark:bg-slate-800 text-green-600 dark:text-green-400 hover:shadow-green-200 dark:hover:shadow-green-900/30' : 'border-red-400 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 hover:shadow-red-200 dark:hover:shadow-red-900/30'">
-                        <span x-text="pos[1]"></span>
-                        <span x-show="pos[5]" class="text-[9px] font-normal opacity-70" x-text="subtextFor(pos)"></span>
-                        <span x-show="pos[6]" :title="pos[6]" class="mt-0.5 px-1.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-[8px] font-bold leading-tight">ตำแหน่งพิเศษ</span>
-                        <div x-show="pos[3] !== 'AVAILABLE'" class="mt-1.5 w-full bg-red-100 dark:bg-red-900/60 text-red-800 dark:text-red-300 rounded-md px-1.5 py-1 text-[9px] truncate flex items-center justify-center gap-0.5">
-                            <i data-lucide="user-check" class="w-3 h-3 shrink-0"></i> <span class="truncate" x-text="getUserName(pos[4])"></span>
-                        </div>
-                                <div x-show="pos[3] === 'AVAILABLE'" class="mt-1.5 w-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 rounded-md px-1.5 py-1 text-[9px] flex items-center justify-center gap-0.5">
-                                    <i data-lucide="circle-check" class="w-3 h-3 shrink-0"></i> ว่าง
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-        </div>
-    </div>
-
-<div x-show="currentPage === 'admin_panel'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
-        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-6 flex items-center gap-2"><i data-lucide="settings" class="w-6 h-6 text-red-500"></i> Admin Panel</h2>
-        
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 mb-6">
-            <h3 class="font-bold text-slate-700 dark:text-slate-300 mb-4 border-b border-slate-100 dark:border-slate-700 pb-2 flex items-center gap-2"><i data-lucide="message-square" class="w-5 h-5 text-green-500"></i> LINE Notification Settings</h3>
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <label class="text-sm font-bold text-slate-600 dark:text-slate-300 min-w-max">รูปแบบการแจ้งเตือน:</label>
-                <select x-model="config.flex_format" @change="saveFlexFormat()" class="flex-1 w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 text-sm dark:text-white font-bold outline-none focus:ring-2 focus:ring-green-500">
-                    <option value="1">รูปแบบ 1: แสดงสถานที่ที่เลือก และแยกแจ้งเตือนคิวถัดไป</option>
-                    <option value="2">รูปแบบ 2: ซ่อนสถานที่ และแจ้งเตือนให้คิวถัดไปเตรียมตัวเท่านั้น</option>
-                </select>
-            </div>
-            <div class="mt-2 text-[10px] text-slate-400">* หมายเหตุ: โปรดเพิ่ม Column ชื่อ <code>flex_format</code> (ชนิด text) ในตาราง <code>config</code> บน Supabase เพื่อให้การตั้งค่าบันทึกไปถึงผู้ใช้ทุกคน</div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 mb-6">
-            <h3 class="font-bold text-slate-700 dark:text-slate-300 mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">System Controls</h3>
-            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
-                <button @click="adminAction('SKIP')" class="bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 py-4 rounded-xl font-bold hover:bg-blue-200 transition">ข้ามคิว</button>
-                <button @click="adminAssignModalOpen = true" class="bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 py-4 rounded-xl font-bold hover:bg-purple-200 transition">เลือกแทน</button>
-                <button @click="editReassignModalOpen = true" class="bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 py-4 rounded-xl font-bold hover:bg-amber-200 transition">แก้ไขตำแหน่ง</button>
-                <button @click="adminAction('TOGGLE_STATUS')"
-                        :class="(!config.system_status || String(config.system_status).trim().toUpperCase() === 'OPEN') ? 'bg-green-50 dark:bg-green-900/40 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800 hover:bg-green-100' : 'bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800 hover:bg-red-100'"
-                        class="py-4 rounded-xl font-bold transition flex flex-col items-center justify-center shadow-sm border">
-                    <span class="text-[10px] uppercase tracking-wider opacity-70 mb-0.5">Toggle Status</span>
-                    <span x-text="(!config.system_status || String(config.system_status).trim().toUpperCase() === 'OPEN') ? 'ระบบเปิด (OPEN)' : 'พักระบบ (PAUSED)'"></span>
-                </button>
-                <button @click="triggerBackup" class="bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 py-4 rounded-xl font-bold hover:bg-green-200 transition">Backup</button>
-                <button @click="adminReset" class="bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 py-4 rounded-xl font-bold hover:bg-red-200 transition">Reset</button>
-            </div>
-        </div>
-        <div class="flex gap-2 mb-4 overflow-x-auto"><button @click="adminTab = 'users'" :class="adminTab === 'users' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'" class="px-6 py-2 rounded-xl font-bold shadow-sm transition">Users</button><button @click="adminTab = 'positions'" :class="adminTab === 'positions' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'" class="px-6 py-2 rounded-xl font-bold shadow-sm transition">Positions</button></div>
+    <div x-show="currentPage === 'admin_panel'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2 flex items-center gap-2"><i data-lucide="settings" class="w-6 h-6 text-red-500"></i> Admin Panel</h2>
+        <p class="text-xs text-slate-400 mb-6">จัดการรายชื่อสมาชิกรุ่น &nbsp;•&nbsp; แก้ไขเงินรุ่นได้ที่หน้า "เงินรุ่น" (ปุ่มเพิ่ม/แก้ไขจะปรากฏเมื่อเข้าด้วยสิทธิ์ Admin)</p>
         <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-6 overflow-hidden">
-            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg text-slate-800 dark:text-white" x-text="adminTab === 'users' ? 'จัดการรายชื่อ (Users)' : 'จัดการตำแหน่ง (Positions)'"></h3><button @click="openAdminModal('CREATE')" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> Add New</button></div>
-            
-            <div x-show="adminTab === 'users'" class="overflow-x-auto">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg text-slate-800 dark:text-white">จัดการรายชื่อ (Users)</h3><button @click="openAdminModal('CREATE')" class="bg-green-500 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-sm hover:bg-green-600 transition">+ เพิ่ม</button></div>
+            <div class="overflow-x-auto">
+            <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
                     <thead class="bg-slate-50 dark:bg-slate-700 uppercase font-bold text-xs">
-                        <tr><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Code</th><th class="p-3">โครงการพิเศษ</th><th class="p-3">LINE Account</th><th class="p-3">Action</th></tr>
+                        <tr><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Code</th><th class="p-3">LINE Account</th><th class="p-3">Action</th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                         <template x-for="u in users" :key="u[0]">
@@ -1209,14 +584,6 @@
                                 <td class="p-3 font-mono" x-text="u[0]"></td>
                                 <td class="p-3 font-bold" x-text="u[1]"></td>
                                 <td class="p-3 font-mono text-xs" x-text="u[2]"></td>
-                                <td class="p-3">
-                                    <select :value="u[19] || ''" @change="setUserSpecialGroup(u[0], $event.target.value)" class="bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-2 py-1 text-xs dark:text-white outline-none focus:ring-2 focus:ring-amber-500">
-                                        <option value="">ไม่มี</option>
-                                        <template x-for="g in SPECIAL_QUOTA_REGIONS" :key="g">
-                                            <option :value="g" x-text="g"></option>
-                                        </template>
-                                    </select>
-                                </td>
                                 <td class="p-3">
                                     <template x-if="u[6]">
                                         <div class="flex flex-col gap-1">
@@ -1242,210 +609,169 @@
                 </table>
             </div>
 
-            <div x-show="adminTab === 'positions'" class="overflow-x-auto"><table class="w-full text-left text-sm text-slate-600 dark:text-slate-300"><thead class="bg-slate-50 dark:bg-slate-700 uppercase font-bold text-xs"><tr><th class="p-3">ID</th><th class="p-3">Name</th><th class="p-3">Region</th><th class="p-3">Action</th></tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-700"><template x-for="p in positions" :key="p[0]"><tr class="hover:bg-slate-50 dark:hover:bg-slate-700"><td class="p-3 font-mono" x-text="p[0]"></td><td class="p-3 font-bold" x-text="p[1]"></td><td class="p-3 text-xs" x-text="p[2]"></td><td class="p-3 flex gap-2"><button @click="openAdminModal('UPDATE', p, 'POSITION')" class="text-blue-500 hover:text-blue-700"><i data-lucide="edit" class="w-4 h-4"></i></button><button @click="deleteAdminData(p[0], 'POSITION')" class="text-red-500 hover:text-red-700"><i data-lucide="trash" class="w-4 h-4"></i></button></td></tr></template></tbody></table></div>
+            </div>
         </div>
     </div>
+
 
     <div x-show="adminModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" x-cloak><div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl animate-enter"><h3 class="text-lg font-bold text-slate-800 dark:text-white mb-4" x-text="adminModalAction === 'CREATE' ? 'Add New' : 'Edit Data'"></h3><div class="space-y-4"><div><label class="text-xs font-bold text-slate-500 dark:text-slate-400">ID</label><input x-model="adminFormData.id" :disabled="adminModalAction === 'UPDATE'" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div><div><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Name</label><input x-model="adminFormData.name" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div><div x-show="adminTab === 'users'"><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Code</label><input x-model="adminFormData.code" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div><div x-show="adminTab === 'positions'"><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Region</label><input x-model="adminFormData.region" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div></div><div class="flex gap-2 mt-6"><button @click="saveAdminData" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-bold text-sm">Save</button><button @click="adminModalOpen = false" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 py-2 rounded-lg font-bold text-sm">Cancel</button></div></div></div>
 
-    <div x-show="adminAssignModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
-        <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl animate-enter">
-            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2"><i data-lucide="user-plus" class="w-5 h-5 text-purple-500"></i> เลือกตำแหน่งแทนผู้ใช้</h3>
-            <div class="space-y-4">
-                <div>
-                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400">ผู้ใช้งาน (เฉพาะคนที่ยังไม่ได้เลือก)</label>
-                    <div class="relative mt-1">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
-                        <input x-model="adminAssignSearch" type="text" placeholder="ค้นหาชื่อหรือลำดับ..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-lg text-sm outline-none focus:ring-2 focus:ring-purple-500">
-                    </div>
-                    <div class="mt-1 max-h-44 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-600 divide-y divide-slate-100 dark:divide-slate-700 custom-scrollbar">
-                        <template x-for="u in users.filter(x => x[3] === 'WAITING' && (adminAssignSearch === '' || (x[0]+' '+x[1]).toLowerCase().includes(adminAssignSearch.toLowerCase())))" :key="u[0]">
-                            <button @click="adminAssignUserId = u[0]; adminAssignSearch = 'ลำดับ ' + u[0] + ' : ' + u[1]" class="w-full text-left px-3 py-2 text-sm hover:bg-purple-50 dark:hover:bg-purple-900/30 transition flex items-center gap-2" :class="adminAssignUserId == u[0] ? 'bg-purple-50 dark:bg-purple-900/30 font-bold text-purple-700 dark:text-purple-300' : 'text-slate-700 dark:text-slate-200'">
-                                <span class="w-7 h-7 shrink-0 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300 flex items-center justify-center font-bold text-xs" x-text="u[0]"></span>
-                                <span class="truncate" x-text="u[1]"></span>
-                            </button>
-                        </template>
-                        <div x-show="users.filter(x => x[3] === 'WAITING' && (adminAssignSearch === '' || (x[0]+' '+x[1]).toLowerCase().includes(adminAssignSearch.toLowerCase()))).length === 0" class="py-6 text-center text-slate-400 text-xs">ไม่พบผู้ใช้</div>
-                    </div>
-                </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400">ตำแหน่ง (เฉพาะที่ยังว่าง)</label>
-                    <div class="relative mt-1">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
-                        <input x-model="adminAssignPosSearch" type="text" placeholder="ค้นหาชื่อตำแหน่งหรือภาค..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-lg text-sm outline-none focus:ring-2 focus:ring-purple-500">
-                    </div>
-                    <div class="mt-1 max-h-44 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-600 divide-y divide-slate-100 dark:divide-slate-700 custom-scrollbar">
-                        <template x-for="p in positions.filter(x => x[3] === 'AVAILABLE' && (adminAssignPosSearch === '' || (x[1]+' '+x[2]).toLowerCase().includes(adminAssignPosSearch.toLowerCase()))).sort((a,b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]))" :key="p[0]">
-                            <button @click="adminAssignPosId = p[0]; adminAssignPosSearch = p[1] + ' (' + p[2] + ')'" class="w-full text-left px-3 py-2 text-sm hover:bg-purple-50 dark:hover:bg-purple-900/30 transition flex items-center gap-2" :class="adminAssignPosId == p[0] ? 'bg-purple-50 dark:bg-purple-900/30 font-bold text-purple-700 dark:text-purple-300' : 'text-slate-700 dark:text-slate-200'">
-                                <span class="text-[10px] font-bold bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded shrink-0" x-text="p[2]"></span>
-                                <span class="truncate" x-text="p[1]"></span>
-                            </button>
-                        </template>
-                        <div x-show="positions.filter(x => x[3] === 'AVAILABLE' && (adminAssignPosSearch === '' || (x[1]+' '+x[2]).toLowerCase().includes(adminAssignPosSearch.toLowerCase()))).length === 0" class="py-6 text-center text-slate-400 text-xs">ไม่พบตำแหน่ง</div>
-                    </div>
+    <!-- ==================== เงินรุ่น (การเรียกเก็บเงิน / สวัสดิการ / ยอดคงเหลือ) ==================== -->
+    <div x-show="currentPage === 'fund'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex items-center justify-between mb-4 gap-2">
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="wallet" class="w-6 h-6 text-emerald-500"></i> เงินรุ่น</h2>
+                <button @click="loadFund()" x-show="fund.loaded" class="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5" :class="fund.loading ? 'animate-spin' : ''"></i> รีเฟรช
+                </button>
+            </div>
+
+            <!-- ยังไม่ได้เข้าสู่ระบบ -->
+            <div x-show="!user.id" class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 text-center">
+                <i data-lucide="lock" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                <p class="font-bold text-slate-700 dark:text-slate-200 mb-1">เฉพาะสมาชิกรุ่น</p>
+                <p class="text-sm text-slate-400 mb-5">กรุณาเข้าสู่ระบบก่อนดูรายละเอียดเงินรุ่น</p>
+                <button @click="switchPage('login')" class="bg-blue-600 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 transition">เข้าสู่ระบบ</button>
+            </div>
+
+            <!-- ล็อกอินแล้วแต่ระบบยืนยันตัวตนไม่ได้ (เช่น เปิดนอกแอป LINE) -->
+            <div x-show="user.id && fundDenied" class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 text-center">
+                <i data-lucide="shield-check" class="w-12 h-12 text-amber-400 mx-auto mb-3"></i>
+                <p class="font-bold text-slate-700 dark:text-slate-200 mb-1">ยืนยันตัวตนเพื่อดูเงินรุ่น</p>
+                <p class="text-sm text-slate-400 mb-4">กรอกรหัสประจำตัวของคุณ (หรือเปิดผ่านแอป LINE ที่ผูกบัญชีไว้)</p>
+                <div class="flex gap-2 max-w-xs mx-auto">
+                    <input type="password" x-model="fundCodeInput" @keyup.enter="submitFundCode()" placeholder="รหัสประจำตัว" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 font-bold text-center outline-none focus:ring-2 focus:ring-blue-500">
+                    <button @click="submitFundCode()" class="bg-blue-600 text-white px-5 rounded-xl shadow font-bold">ตกลง</button>
                 </div>
             </div>
-            <div class="flex gap-2 mt-6">
-                <button @click="submitAdminAssign" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> ยืนยันการเลือก</button>
-                <button @click="adminAssignModalOpen = false" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 py-3 rounded-xl font-bold text-sm">ยกเลิก</button>
-            </div>
-        </div>
-    </div>
 
-    <div x-show="editReassignModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
-        <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl animate-enter">
-            <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-2"><i data-lucide="edit-3" class="w-5 h-5 text-amber-500"></i> แก้ไขตำแหน่งที่เลือกไปแล้ว</h3>
-            <p class="text-xs text-slate-400 mb-4">สำหรับกรณีเลือกผิด — ย้ายคนที่เลือกไปแล้วไปตำแหน่งว่างอื่นแทน (ไม่กระทบคิว)</p>
-            <div class="space-y-4">
-                <div>
-                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400">ผู้ใช้งาน (เฉพาะคนที่เลือกไปแล้ว)</label>
-                    <div class="relative mt-1">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
-                        <input x-model="editReassignUserSearch" type="text" placeholder="ค้นหาชื่อหรือลำดับ..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500">
-                    </div>
-                    <div class="mt-1 max-h-44 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-600 divide-y divide-slate-100 dark:divide-slate-700 custom-scrollbar">
-                        <template x-for="u in users.filter(x => x[3] === 'SELECTED' && (editReassignUserSearch === '' || (x[0]+' '+x[1]).toLowerCase().includes(editReassignUserSearch.toLowerCase())))" :key="u[0]">
-                            <button @click="editReassignUserId = u[0]; editReassignUserSearch = 'ลำดับ ' + u[0] + ' : ' + u[1]" class="w-full text-left px-3 py-2 text-sm hover:bg-amber-50 dark:hover:bg-amber-900/30 transition flex items-center gap-2" :class="editReassignUserId == u[0] ? 'bg-amber-50 dark:bg-amber-900/30 font-bold text-amber-700 dark:text-amber-300' : 'text-slate-700 dark:text-slate-200'">
-                                <span class="w-7 h-7 shrink-0 rounded-full bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-xs" x-text="u[0]"></span>
-                                <div class="min-w-0">
-                                    <div class="truncate" x-text="u[1]"></div>
-                                    <div class="text-[10px] text-slate-400 truncate" x-text="'ตอนนี้: ' + (u[4] || '-')"></div>
-                                </div>
-                            </button>
-                        </template>
-                        <div x-show="users.filter(x => x[3] === 'SELECTED' && (editReassignUserSearch === '' || (x[0]+' '+x[1]).toLowerCase().includes(editReassignUserSearch.toLowerCase()))).length === 0" class="py-6 text-center text-slate-400 text-xs">ไม่พบผู้ใช้ที่เลือกไปแล้ว</div>
-                    </div>
-                </div>
-                <div>
-                    <label class="text-xs font-bold text-slate-500 dark:text-slate-400">ตำแหน่งใหม่ (เฉพาะที่ยังว่าง)</label>
-                    <div class="relative mt-1">
-                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
-                        <input x-model="editReassignPosSearch" type="text" placeholder="ค้นหาชื่อตำแหน่งหรือภาค..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-lg text-sm outline-none focus:ring-2 focus:ring-amber-500">
-                    </div>
-                    <div class="mt-1 max-h-44 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-600 divide-y divide-slate-100 dark:divide-slate-700 custom-scrollbar">
-                        <template x-for="p in positions.filter(x => x[3] === 'AVAILABLE' && (editReassignPosSearch === '' || (x[1]+' '+x[2]).toLowerCase().includes(editReassignPosSearch.toLowerCase()))).sort((a,b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]))" :key="p[0]">
-                            <button @click="editReassignPosId = p[0]; editReassignPosSearch = p[1] + ' (' + p[2] + ')'" class="w-full text-left px-3 py-2 text-sm hover:bg-amber-50 dark:hover:bg-amber-900/30 transition flex items-center gap-2" :class="editReassignPosId == p[0] ? 'bg-amber-50 dark:bg-amber-900/30 font-bold text-amber-700 dark:text-amber-300' : 'text-slate-700 dark:text-slate-200'">
-                                <span class="text-[10px] font-bold bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded shrink-0" x-text="p[2]"></span>
-                                <span class="truncate" x-text="p[1]"></span>
-                            </button>
-                        </template>
-                        <div x-show="positions.filter(x => x[3] === 'AVAILABLE' && (editReassignPosSearch === '' || (x[1]+' '+x[2]).toLowerCase().includes(editReassignPosSearch.toLowerCase()))).length === 0" class="py-6 text-center text-slate-400 text-xs">ไม่พบตำแหน่ง</div>
-                    </div>
-                </div>
-            </div>
-            <div class="flex gap-2 mt-6">
-                <button @click="submitEditReassign" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> ยืนยันการแก้ไข</button>
-                <button @click="editReassignModalOpen = false; editReassignUserId=''; editReassignUserSearch=''; editReassignPosId=''; editReassignPosSearch='';" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 py-3 rounded-xl font-bold text-sm">ยกเลิก</button>
-            </div>
-        </div>
-    </div>
+            <div x-show="user.id && !fundDenied && fundError" class="bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-300 rounded-2xl p-4 text-sm font-bold mb-4" x-text="fundError"></div>
 
-    <div x-show="currentPage === 'analysis'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
-        <div class="flex items-center gap-3 mb-5">
-            <button @click="switchPage('dashboard')" class="w-10 h-10 shrink-0 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition"><i data-lucide="arrow-left" class="w-5 h-5 text-slate-600 dark:text-slate-300"></i></button>
-            <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="search-code" class="w-6 h-6 text-indigo-500"></i> วิเคราะห์ตำแหน่ง</h2>
-        </div>
-
-        <div class="flex gap-2 mb-5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-fit">
-            <button @click="analysisMode = 'queue'" :class="analysisMode === 'queue' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'" class="px-4 py-2 rounded-lg font-bold text-sm transition">ตามลำดับที่</button>
-            <button @click="analysisMode = 'region'" :class="analysisMode === 'region' ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500 dark:text-slate-400'" class="px-4 py-2 rounded-lg font-bold text-sm transition">ตามภาค/บช.</button>
-        </div>
-
-        <!-- ===== Mode: ตามลำดับที่ ===== -->
-        <div x-show="analysisMode === 'queue'">
-            <p class="text-xs text-slate-400 mb-4">เช็คว่าถ้าเป็นลำดับที่เท่าไหร่ ตอนนี้ (สด ๆ) เหลือตำแหน่งให้เลือกจากภาคไหนบ้าง</p>
-
-            <div class="flex items-center gap-2 mb-4 max-w-md">
-                <label class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">เช็คลำดับที่</label>
-                <input x-model.number="analysisQueueNum" type="number" min="1" class="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold dark:text-white outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
-                <button x-show="user && user.id" @click="analysisQueueNum = parseInt(user.id)" class="shrink-0 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-3 py-2 rounded-xl hover:bg-indigo-100 transition">ของฉัน</button>
+            <div x-show="user.id && !fundDenied && !fund.loaded && !fundError" class="text-center text-slate-400 text-sm py-16">
+                <i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto mb-2"></i> กำลังโหลด...
             </div>
 
-            <div class="bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl p-4 mb-4 text-center max-w-md">
-                <div class="text-xs text-indigo-500 dark:text-indigo-400 font-bold uppercase tracking-wide mb-1">คนที่ยังไม่เลือกและอยู่ก่อนลำดับนี้</div>
-                <div class="text-3xl font-black text-indigo-700 dark:text-indigo-300" x-text="analysisPeopleAheadWaiting"></div>
-                <div class="text-[11px] text-indigo-400 mt-1">คนกลุ่มนี้จะเลือกตำแหน่งก่อนถึงลำดับที่ระบุ ยอดตำแหน่งว่างด้านล่างจึงมีแนวโน้มลดลงอีกก่อนถึงคิวจริง</div>
-            </div>
+            <!-- เนื้อหา -->
+            <div x-show="user.id && !fundDenied && fund.loaded" class="space-y-6">
 
-            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">ตำแหน่งว่างตอนนี้ (สด) แยกตามภาค</div>
-            <div class="space-y-1.5 max-w-md">
-                <template x-for="row in analysisAvailableByRegion" :key="row.name">
-                    <div class="flex items-center gap-2">
-                        <span class="shrink-0 text-[11px] font-bold text-white px-2.5 py-1 rounded-full min-w-[90px] text-center" :class="getRegionColorClass(row.name)" x-text="row.name"></span>
-                        <div class="flex-1 bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
-                            <div class="h-full bg-emerald-500" :style="'width:' + row.pct + '%'"></div>
+                <!-- ยอดเงินคงเหลือ -->
+                <div class="rounded-3xl p-6 text-white shadow-xl bg-gradient-to-br from-emerald-500 to-teal-700 relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="text-xs font-bold uppercase tracking-widest text-emerald-100 mb-1">เงินคงเหลือของรุ่น</div>
+                    <div class="text-4xl md:text-5xl font-black leading-tight">฿<span x-text="fmtMoney(fund.available)"></span></div>
+                    <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white/15 rounded-2xl px-2 py-3">
+                            <div class="text-[10px] font-bold text-emerald-100 uppercase">เงินในรุ่น</div>
+                            <div class="text-sm md:text-base font-black">฿<span x-text="fmtMoney(fund.balance)"></span></div>
                         </div>
-                        <span class="shrink-0 text-xs font-bold text-slate-600 dark:text-slate-300 w-14 text-right" x-text="row.available + '/' + row.total"></span>
+                        <div class="bg-white/15 rounded-2xl px-2 py-3">
+                            <div class="text-[10px] font-bold text-emerald-100 uppercase">หักสำรองไว้</div>
+                            <div class="text-sm md:text-base font-black">฿<span x-text="fmtMoney(fund.reserved)"></span></div>
+                        </div>
+                        <div class="bg-white/15 rounded-2xl px-2 py-3">
+                            <div class="text-[10px] font-bold text-emerald-100 uppercase">คงเหลือ</div>
+                            <div class="text-sm md:text-base font-black">฿<span x-text="fmtMoney(fund.available)"></span></div>
+                        </div>
                     </div>
-                </template>
-                <div x-show="analysisAvailableByRegion.length === 0" class="text-center text-slate-400 text-xs py-4">ไม่มีตำแหน่งว่างแล้ว</div>
-            </div>
-        </div>
-
-        <!-- ===== Mode: ตามภาค/บช. ===== -->
-        <div x-show="analysisMode === 'region'">
-            <p class="text-xs text-slate-400 mb-4">เลือกภาค/บช. แล้วดูว่าใครเลือกตำแหน่งไหนไปแล้วบ้าง เรียงตามลำดับที่จากน้อยไปมาก</p>
-
-            <div class="flex gap-1.5 overflow-x-auto custom-scrollbar pb-2 mb-4">
-                <template x-for="r in uniqueRegions" :key="r">
-                    <button @click="analysisSelectedRegion = r" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-white transition" :class="[getRegionColorClass(r), analysisSelectedRegion === r ? 'ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-slate-900' : 'opacity-60 hover:opacity-100']" x-text="r"></button>
-                </template>
-            </div>
-
-            <div x-show="analysisSelectedRegion" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 overflow-hidden shadow-sm">
-                <div class="bg-slate-50 dark:bg-slate-900/50 px-4 py-2.5 text-xs font-bold text-slate-500 dark:text-slate-400 flex justify-between">
-                    <span x-text="analysisSelectedRegion"></span>
-                    <span x-text="analysisRegionPickList.length + ' / ' + analysisRegionTotal + ' เลือกแล้ว'"></span>
-                </div>
-                <div class="divide-y divide-slate-100 dark:divide-slate-700 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                    <template x-for="row in analysisRegionPickList" :key="row.id">
-                        <div class="flex items-center gap-3 px-4 py-2.5">
-                            <span class="w-9 h-9 shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs" x-text="row.id"></span>
-                            <div class="min-w-0 flex-1">
-                                <div class="font-bold text-sm text-slate-800 dark:text-white truncate" x-text="row.name"></div>
-                                <div class="text-xs text-slate-400 truncate" x-text="row.posName"></div>
-                            </div>
+                    <template x-if="fund.transactions.filter(t => t.kind === 'RESERVE').length">
+                        <div class="mt-3 text-[11px] text-emerald-50/90">
+                            หักสำรอง:
+                            <template x-for="(t, i) in fund.transactions.filter(t => t.kind === 'RESERVE')" :key="t.id">
+                                <span><span x-show="i > 0">, </span><span class="font-bold" x-text="t.title"></span> <span x-text="fmtMoney(t.amount)"></span></span>
+                            </template>
                         </div>
                     </template>
-                    <div x-show="analysisRegionPickList.length === 0" class="text-center text-slate-400 text-xs py-8">ยังไม่มีใครเลือกตำแหน่งในกลุ่มนี้</div>
                 </div>
-            </div>
-            <div x-show="!analysisSelectedRegion" class="text-center text-slate-400 text-xs py-8">เลือกภาค/บช. ด้านบนเพื่อดูรายชื่อ</div>
-        </div>
-    </div>
 
-    <div x-show="posDetailModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
-        <div @click.away="posDetailModalOpen = false" class="bg-white dark:bg-slate-800 w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-enter relative text-center">
-            <button @click="posDetailModalOpen = false" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
-            <div x-show="selectedDetailPos">
-                <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4 shadow-sm" :class="selectedDetailPos && selectedDetailPos[3] === 'AVAILABLE' ? 'bg-green-100 text-green-600 dark:bg-green-900/50 dark:text-green-400' : 'bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-400'">
-                    <i data-lucide="map-pin" class="w-8 h-8"></i>
-                </div>
-                <h3 class="text-xl font-black text-slate-800 dark:text-white mb-1 leading-tight" x-text="selectedDetailPos ? selectedDetailPos[1] : ''"></h3>
-                <div class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-2" x-text="selectedDetailPos ? selectedDetailPos[2] : ''"></div>
-                <div x-show="selectedDetailPos && selectedDetailPos[6]" class="mb-3 mx-auto inline-flex items-center gap-1.5 bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 text-xs font-bold px-3 py-1.5 rounded-xl">
-                    <i data-lucide="award" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span x-text="selectedDetailPos ? selectedDetailPos[6] : ''"></span>
-                </div>
-                <div class="bg-slate-50 dark:bg-slate-700 rounded-2xl p-4 mb-5 text-left border border-slate-100 dark:border-slate-600">
-                    <div class="text-xs text-slate-500 dark:text-slate-400 font-bold mb-1 uppercase tracking-wider">สถานะการเลือก</div>
-                    <div x-show="selectedDetailPos && selectedDetailPos[3] === 'AVAILABLE'" class="text-green-600 dark:text-green-400 font-black text-lg flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5"></i> ว่าง (Available)</div>
-                    <div x-show="selectedDetailPos && selectedDetailPos[3] !== 'AVAILABLE'" class="text-red-600 dark:text-red-400 font-black text-lg flex items-center gap-2 mb-2"><i data-lucide="lock" class="w-5 h-5"></i> ถูกเลือกแล้ว</div>
-                    <div x-show="selectedDetailPos && selectedDetailPos[3] !== 'AVAILABLE'" class="border-t border-slate-200 dark:border-slate-600 pt-3 mt-3">
-                        <div class="text-[10px] text-slate-400 font-bold uppercase mb-2">ข้อมูลผู้เลือก:</div>
-                        <div class="flex items-center gap-3 bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-100 dark:border-slate-700">
-                            <div class="w-10 h-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold text-xs" x-text="selectedDetailPos ? selectedDetailPos[4] : ''"></div>
-                            <div class="font-bold text-slate-800 dark:text-white text-sm break-words flex-1" x-text="selectedDetailPos ? getUserName(selectedDetailPos[4]) : ''"></div>
-                        </div>
+                <!-- การเรียกเก็บเงิน -->
+                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="hand-coins" class="w-5 h-5 text-blue-500"></i> การเรียกเก็บเงิน</h3>
+                        <button x-show="fundIsAdmin" @click="editFundItem('COLLECTION')" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
                     </div>
-                </div>
-                <button x-show="selectedDetailPos && canSelectPosition(selectedDetailPos)" @click="posDetailModalOpen = false; confirmSelect(selectedDetailPos)" :disabled="isSubmitting" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold transition disabled:opacity-50 mb-2 flex items-center justify-center gap-2">
-                    <i data-lucide="check" class="w-4 h-4"></i>
-                    <span x-text="isSubmitting ? 'กำลังบันทึก...' : 'เลือกตำแหน่งนี้'"></span>
-                </button>
-                <div x-show="selectedDetailPos && isReservedForOthers(selectedDetailPos)" class="w-full bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 py-3 rounded-xl font-bold border border-amber-200 dark:border-amber-800 text-center mb-2 text-sm">ตำแหน่งนี้สงวนสำหรับคนในโครงการพิเศษเท่านั้น</div>
-                <button x-show="selectedDetailPos && !isMyTurn && selectedDetailPos[3] === 'AVAILABLE'" disabled class="w-full bg-slate-50 dark:bg-slate-700/50 text-slate-400 py-3 rounded-xl font-bold border border-slate-200 dark:border-slate-600 cursor-not-allowed mb-2">รอคิวของคุณ</button>
-                <button @click="posDetailModalOpen = false" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-200 py-3 rounded-xl font-bold transition">ปิดหน้าต่าง</button>
+                    <div x-show="fund.items.filter(i => i.kind === 'COLLECTION').length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีรายการเรียกเก็บเงิน</div>
+                    <div class="space-y-3">
+                        <template x-for="it in fund.items.filter(i => i.kind === 'COLLECTION')" :key="it.id">
+                            <div class="rounded-2xl border border-slate-100 dark:border-slate-700 p-4" :class="it.active ? '' : 'opacity-50'">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-800 dark:text-white" x-text="it.title"></div>
+                                        <div x-show="it.due_date" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">กำหนดชำระ <span x-text="fmtDate(it.due_date)"></span></div>
+                                    </div>
+                                    <div x-show="it.amount !== null" class="text-right shrink-0">
+                                        <div class="text-lg font-black text-blue-600 dark:text-blue-400">฿<span x-text="fmtMoney(it.amount)"></span></div>
+                                        <div class="text-[10px] text-slate-400">ต่อคน</div>
+                                    </div>
+                                </div>
+                                <p x-show="it.description" class="text-sm text-slate-600 dark:text-slate-300 mt-2 whitespace-pre-line" x-text="it.description"></p>
+                                <p x-show="it.conditions" class="text-xs text-slate-500 dark:text-slate-400 mt-2 whitespace-pre-line"><span class="font-bold">เงื่อนไข:</span> <span x-text="it.conditions"></span></p>
+                                <div x-show="fundIsAdmin" class="flex gap-3 mt-3 text-xs font-bold">
+                                    <button @click="editFundItem('COLLECTION', it)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
+                                    <button @click="deleteFundItem(it)" class="text-red-500 hover:text-red-700">ลบ</button>
+                                    <span x-show="!it.active" class="text-slate-400">(ซ่อนจากสมาชิก)</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <!-- สวัสดิการ -->
+                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="heart-handshake" class="w-5 h-5 text-pink-500"></i> สวัสดิการ</h3>
+                        <button x-show="fundIsAdmin" @click="editFundItem('WELFARE')" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
+                    </div>
+                    <div x-show="fund.items.filter(i => i.kind === 'WELFARE').length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีรายการสวัสดิการ</div>
+                    <div class="space-y-3">
+                        <template x-for="it in fund.items.filter(i => i.kind === 'WELFARE')" :key="it.id">
+                            <div class="rounded-2xl border border-slate-100 dark:border-slate-700 p-4" :class="it.active ? '' : 'opacity-50'">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="font-bold text-slate-800 dark:text-white min-w-0" x-text="it.title"></div>
+                                    <div x-show="it.amount !== null" class="text-right shrink-0">
+                                        <div class="text-lg font-black text-pink-600 dark:text-pink-400">฿<span x-text="fmtMoney(it.amount)"></span></div>
+                                        <div class="text-[10px] text-slate-400">วงเงินช่วยเหลือ</div>
+                                    </div>
+                                </div>
+                                <p x-show="it.description" class="text-sm text-slate-600 dark:text-slate-300 mt-2 whitespace-pre-line" x-text="it.description"></p>
+                                <div x-show="it.conditions" class="mt-2 bg-slate-50 dark:bg-slate-700/50 rounded-xl p-3 text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line"><span class="font-bold">เงื่อนไข:</span> <span x-text="it.conditions"></span></div>
+                                <div x-show="fundIsAdmin" class="flex gap-3 mt-3 text-xs font-bold">
+                                    <button @click="editFundItem('WELFARE', it)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
+                                    <button @click="deleteFundItem(it)" class="text-red-500 hover:text-red-700">ลบ</button>
+                                    <span x-show="!it.active" class="text-slate-400">(ซ่อนจากสมาชิก)</span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <!-- รายการเคลื่อนไหวเงินรุ่น -->
+                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="receipt-text" class="w-5 h-5 text-amber-500"></i> รายการเงินรุ่น</h3>
+                        <button x-show="fundIsAdmin" @click="editFundTx()" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
+                    </div>
+                    <div x-show="fund.transactions.length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีรายการ</div>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-700">
+                        <template x-for="t in fund.transactions" :key="t.id">
+                            <div class="py-3 flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-800 dark:text-white" x-text="t.title"></div>
+                                    <div class="text-[11px] text-slate-400"><span x-text="fmtDate(t.tx_date)"></span><span x-show="t.note"> • <span x-text="t.note"></span></span></div>
+                                    <div x-show="fundIsAdmin" class="flex gap-3 mt-1 text-[11px] font-bold">
+                                        <button @click="editFundTx(t)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
+                                        <button @click="deleteFundTx(t)" class="text-red-500 hover:text-red-700">ลบ</button>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="font-black" :class="t.kind === 'IN' ? 'text-emerald-600 dark:text-emerald-400' : (t.kind === 'OUT' ? 'text-red-500' : 'text-amber-500')"
+                                         x-text="(t.kind === 'IN' ? '+' : (t.kind === 'OUT' ? '−' : '')) + '฿' + fmtMoney(t.amount)"></div>
+                                    <div class="text-[10px] font-bold" :class="t.kind === 'IN' ? 'text-emerald-500' : (t.kind === 'OUT' ? 'text-red-400' : 'text-amber-500')"
+                                         x-text="t.kind === 'IN' ? 'รับ' : (t.kind === 'OUT' ? 'จ่าย' : 'หักสำรอง')"></div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
             </div>
         </div>
     </div>
@@ -1463,15 +789,15 @@
                         <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">วิธีใช้งานระบบ</div>
                         <div class="onboarding-step">
                             <div class="onboarding-step-num">1</div>
-                            <div class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">เข้าสู่ระบบ</span> ด้วยบัญชี LINE ของคุณ</div>
+                            <div class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">เข้าสู่ระบบ</span> ด้วยบัญชี LINE ของคุณ (ผูกกับรหัสประจำตัวครั้งแรกครั้งเดียว)</div>
                         </div>
                         <div class="onboarding-step border-t border-slate-200 dark:border-slate-600">
                             <div class="onboarding-step-num">2</div>
-                            <div class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">รอคิว</span> ระบบจะแจ้งเตือนเมื่อถึงลำดับของคุณ</div>
+                            <div class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">สมุดโทรศัพท์</span> ค้นหาเบอร์ติดต่อเพื่อนร่วมรุ่นได้ทุกคน</div>
                         </div>
                         <div class="onboarding-step border-t border-slate-200 dark:border-slate-600">
                             <div class="onboarding-step-num">3</div>
-                            <div class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">เลือกตำแหน่ง</span> เมื่อถึงคิวจะมีปุ่มให้กดเลือกได้ทันที</div>
+                            <div class="text-sm text-slate-600 dark:text-slate-300"><span class="font-bold">เงินรุ่น</span> ดูการเรียกเก็บเงิน สวัสดิการ และยอดเงินคงเหลือของรุ่น</div>
                         </div>
                     </div>
                     <button type="button" @click="loginWithLine()" :disabled="lineLoading" class="line-btn w-full mb-8 py-4 text-lg">
@@ -1506,70 +832,6 @@
                         </div>
                     </div>
 
-                    <div x-show="user.status === 'WAITING' && !isMyTurn && parseInt(user.id) > parseInt(config.current_queue)" class="mb-6 bg-slate-50 dark:bg-slate-700/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-600">
-                        <div class="inline-block px-3 py-1 bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 rounded-full text-xs font-bold mb-3"><i data-lucide="clock" class="w-3 h-3 inline"></i> กำลังรอคิวเลือกตำแหน่ง</div>
-                        <div class="flex justify-between items-center border-t border-slate-200 dark:border-slate-600 pt-3">
-                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">ต้องรออีก</span>
-                            <div class="text-right">
-                                <span class="text-2xl font-black text-orange-500" x-text="Math.max(0, parseInt(user.id) - parseInt(config.current_queue))"></span>
-                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">คิว</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div x-show="user.status === 'WAITING' && !isMyTurn && parseInt(user.id) === parseInt(config.current_queue)" class="mb-6 bg-red-50 dark:bg-red-900/50 rounded-2xl p-4 border border-red-100 dark:border-red-600">
-                        <div class="inline-block px-3 py-1 bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-full text-xs font-bold mb-2"><i data-lucide="lock" class="w-3 h-3 inline"></i> ระบบยังไม่เปิดให้เลือก</div>
-                        <div class="text-sm font-bold text-red-600 dark:text-red-400">ถึงคิวของคุณแล้ว แต่ระบบถูกพักชั่วคราวโดยผู้ดูแลระบบ กรุณารอสักครู่...</div>
-                    </div>
-
-                    <div x-show="user.status === 'SELECTED'" class="mt-2 mb-6 animate-enter">
-                        <div class="story-card-bg rounded-3xl p-1 shadow-2xl relative overflow-hidden text-left border border-slate-700">
-                            <div class="absolute -top-10 -right-10 w-32 h-32 bg-white opacity-5 rounded-full blur-2xl pointer-events-none"></div>
-                            <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-500 opacity-20 rounded-full blur-2xl pointer-events-none"></div>
-
-                            <div class="bg-slate-900/60 backdrop-blur-md rounded-[22px] p-6 text-white relative z-10 border border-white/10">
-                                <div class="flex justify-between items-start mb-5">
-                                    <div>
-                                        <div class="text-[9px] font-bold text-blue-300 uppercase tracking-widest mb-1 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ระบบทดลองเลือกตำแหน่ง</div>
-                                        <h3 class="text-xl font-black text-white leading-tight">RPCA 79</h3>
-                                    </div>
-                                    <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                                        <i data-lucide="check" class="w-5 h-5 text-white"></i>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-4">
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5">ผู้บันทึก (Name)</div>
-                                        <div class="text-sm font-bold text-white leading-snug" x-text="user.name"></div>
-                                    </div>
-                                    
-                                    <div class="flex gap-4">
-                                        <div class="flex-1 bg-white/5 rounded-xl p-3 border border-white/5">
-                                            <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5">ลำดับ (Queue)</div>
-                                            <div class="text-xl font-black text-white" x-text="user.id"></div>
-                                        </div>
-                                        <div class="flex-1 bg-white/5 rounded-xl p-3 border border-white/5">
-                                            <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5">ภาค (Region)</div>
-                                            <div class="text-xl font-black text-yellow-400 drop-shadow-md" x-text="user.selectedRegion || '-'"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="bg-gradient-to-r from-blue-600/30 to-indigo-600/30 rounded-xl p-4 border border-blue-500/30">
-                                        <div class="text-[10px] text-blue-200 font-bold uppercase mb-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> ตำแหน่งที่เลือก (Selected Position)</div>
-                                        <div class="text-base md:text-lg font-black text-white leading-tight" x-text="user.selectedPosName || '-'"></div>
-                                    </div>
-
-                                    <div>
-                                        <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> เวลาที่บันทึก (Timestamp)</div>
-                                        <div class="text-[11px] font-mono text-slate-300" x-text="user.selectedAt ? formatTime(user.selectedAt) + ' น.' : '-'"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <p class="text-[10px] text-slate-400 mt-3 text-center opacity-80"><i data-lucide="camera" class="w-3 h-3 inline align-text-bottom"></i> สามารถแคปหน้าจอนี้เพื่อบันทึกเป็นหลักฐานได้</p>
-                    </div>
-
                     <div x-show="!user.lineLinked && user.role !== 'ADMIN'" class="mb-6 bg-slate-50 dark:bg-slate-700/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-600">
                         <div class="flex items-center justify-between">
                             <div class="text-left"><div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">LINE Account</div><div class="text-xs text-slate-400 font-semibold">ยังไม่เชื่อมต่อ</div></div>
@@ -1583,62 +845,6 @@
                     <button @click="logout" class="w-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 hover:dark:bg-slate-600 py-3 rounded-xl font-bold transition">ออกจากระบบ (Logout)</button>
                     <button x-show="user.role === 'ADMIN'" @click="switchPage('admin_panel')" class="w-full mt-2 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 py-3 rounded-xl font-bold transition shadow-sm border border-red-100 dark:border-red-900/50"><i data-lucide="settings" class="w-4 h-4 inline align-text-bottom"></i> ไปหน้าผู้ดูแลระบบ (Admin)</button>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-show="showSlip" class="fixed inset-0 bg-slate-900/90 z-[150] flex items-center justify-center p-4 backdrop-blur-sm" x-cloak>
-        <div class="w-full max-w-sm flex flex-col gap-4 animate-enter">
-            <!-- Digital Slip Card (Same as Profile Summary) -->
-            <div id="digital-slip-content" class="story-card-bg rounded-3xl p-1 shadow-2xl relative overflow-hidden text-left border border-slate-700">
-                <div class="absolute -top-10 -right-10 w-32 h-32 bg-white opacity-5 rounded-full blur-2xl pointer-events-none"></div>
-                <div class="absolute -bottom-10 -left-10 w-32 h-32 bg-blue-500 opacity-20 rounded-full blur-2xl pointer-events-none"></div>
-
-                <div class="bg-slate-900/60 backdrop-blur-md rounded-[22px] p-6 text-white relative z-10 border border-white/10">
-                    <div class="flex justify-between items-start mb-5">
-                        <div>
-                            <div class="text-[9px] font-bold text-blue-300 uppercase tracking-widest mb-1 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ระบบทดลองเลือกตำแหน่ง</div>
-                            <h3 class="text-xl font-black text-white leading-tight">RPCA 79</h3>
-                        </div>
-                        <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                            <i data-lucide="check" class="w-5 h-5 text-white"></i>
-                        </div>
-                    </div>
-
-                    <div class="space-y-4">
-                        <div>
-                            <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5">ผู้บันทึก (Name)</div>
-                            <div class="text-sm font-bold text-white leading-snug" x-text="user.name"></div>
-                        </div>
-                        
-                        <div class="flex gap-4">
-                            <div class="flex-1 bg-white/5 rounded-xl p-3 border border-white/5">
-                                <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5">ลำดับ (Queue)</div>
-                                <div class="text-xl font-black text-white" x-text="user.id"></div>
-                            </div>
-                            <div class="flex-1 bg-white/5 rounded-xl p-3 border border-white/5">
-                                <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5">ภาค (Region)</div>
-                                <div class="text-xl font-black text-yellow-400 drop-shadow-md" x-text="selectedSlipData.posRegion || '-'"></div>
-                            </div>
-                        </div>
-
-                        <div class="bg-gradient-to-r from-blue-600/30 to-indigo-600/30 rounded-xl p-4 border border-blue-500/30">
-                            <div class="text-[10px] text-blue-200 font-bold uppercase mb-1 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> ตำแหน่งที่เลือก (Selected Position)</div>
-                            <div class="text-base md:text-lg font-black text-white leading-tight" x-text="selectedSlipData.posName || '-'"></div>
-                        </div>
-
-                        <div>
-                            <div class="text-[10px] text-slate-400 font-bold uppercase mb-0.5 flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> เวลาที่บันทึก (Timestamp)</div>
-                            <div class="text-[11px] font-mono text-slate-300" x-text="new Date().toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}) + ' น.'"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Controls -->
-            <div class="flex gap-2 no-print">
-                <button @click="window.print()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i> Print</button>
-                <button @click="showSlip = false" class="flex-1 bg-slate-100/10 text-white border border-white/20 hover:bg-slate-100/20 py-3 rounded-xl font-bold text-sm transition">Close</button>
             </div>
         </div>
     </div>
@@ -1851,19 +1057,11 @@
 
     <nav class="mobile-bottom-nav">
         <div class="flex max-w-lg mx-auto">
-            <button @click="switchPage('home')" class="mobile-nav-item relative" :class="currentPage === 'home' ? 'active' : ''">
-                <i data-lucide="list-todo"></i><span>เลือก</span>
-                <span x-show="isMyTurn" class="nav-badge-turn"></span>
-            </button>
-            <button @click="switchPage('monitor')" class="mobile-nav-item relative" :class="currentPage === 'monitor' ? 'active' : ''">
-                <i data-lucide="radio"></i><span>Live</span>
-                <span class="absolute top-2 right-1/4 w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
-            </button>
-            <button @click="switchPage('dashboard')" class="mobile-nav-item" :class="currentPage === 'dashboard' ? 'active' : ''">
-                <i data-lucide="pie-chart"></i><span>สรุป</span>
-            </button>
             <button @click="switchPage('directory')" class="mobile-nav-item" :class="currentPage === 'directory' ? 'active' : ''">
                 <i data-lucide="book-user"></i><span>ติดต่อ</span>
+            </button>
+            <button @click="switchPage('fund')" class="mobile-nav-item" :class="currentPage === 'fund' ? 'active' : ''">
+                <i data-lucide="wallet"></i><span>เงินรุ่น</span>
             </button>
             <button @click="switchPage('login')" class="mobile-nav-item relative" :class="currentPage === 'login' ? 'active' : ''">
                 <span x-show="user.id"><i data-lucide="user"></i></span>
@@ -1915,19 +1113,13 @@
 
             return {
                 darkMode: safeParse('darkMode', true),
-                sidebarCollapsed: safeParse('sidebarCollapsed', false),
-                bureauSelectorCollapsed: safeParse('bureauSelectorCollapsed', false),
-                currentPage: 'home', viewMode: localStorage.getItem('viewMode') || 'region', config: {}, positions: [], users: [], serverLogs: [],
-                search: '', filterRegion: '', filterStatus: 'ALL', dashboardFilterRegion: 'ALL', dashboardSearch: '',
+                currentPage: 'directory', config: {}, positions: [], users: [],
                 editProfileModalOpen: false, isSavingProfile: false, adminTab: 'users', adminModalOpen: false, adminModalAction: 'CREATE', adminFormData: {id:'', name:'', code:'', region:''}, directoryViewMode: localStorage.getItem('dirViewMode') || 'grid',
-                editReassignModalOpen: false, editReassignUserId: '', editReassignUserSearch: '', editReassignPosId: '', editReassignPosSearch: '',
-                analysisQueueNum: null, analysisMode: 'queue', analysisSelectedRegion: '',
                 isInitialLoading: true, loginCode: '',
+                fund: { loaded: false, loading: false, role: null, items: [], transactions: [], balance: 0, reserved: 0, available: 0, total_in: 0, total_out: 0 },
+                fundDenied: false, fundError: '', fundCodeInput: '',
                 touchStartY: 0, isPulling: false, pullDistance: 0,
                 user: safeParse('user_session', {id: null, pictureUrl: "", onboardingCompleted: false}),
-                wishlist: safeParse('wishlist', []),
-                showSlip: false, selectedSlipData: { posName: '', posRegion: '' },
-                isSubmitting: false,
                 searchQuery: '',
                 onboardingForm: { phone: '', phones: [''], address: '', province: '', line_contact: '', facebook: '', ig: '', profile_pic: '', nickname: '' },
                 onboardingLoading: false,
@@ -1935,8 +1127,6 @@
                 directoryRegion: '',
                 directoryPage: 1,
                 directoryPageSize: 20,
-                printReady: false,
-                printTimestamp: '',
                 phoneSelectModalOpen: false,
                 phoneSelectUser: null,
                 phoneSelectNumbers: [],
@@ -1953,21 +1143,131 @@
                 _isFetchLocked: false, 
                 _fetchTimeout: null,
                 _pendingFetch: false,
-                isDashboardFullscreen: false,
-                fullscreenRegion: null,
-                adminAssignModalOpen: false,
-                adminAssignUserId: '',
-                adminAssignPosId: '',
-                adminAssignSearch: '',
-                adminAssignPosSearch: '',
-                posDetailModalOpen: false,
-                selectedDetailPos: null,
-                myTurnSheetOpen: false,
-                _prevQueue: null,
+
+                // ---------------- เงินรุ่น ----------------
+                // ข้อมูลเงินอยู่หลัง RPC ที่ตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ (ดู supabase_fund.sql) — ไม่ได้ query ตารางตรง ๆ
+                fundAuth() {
+                    let secret = '';
+                    try { secret = sessionStorage.getItem('fund_secret') || ''; } catch(e) {}
+                    return { secret, line_user_id: (this.lineProfile && this.lineProfile.userId) || '' };
+                },
+                get fundIsAdmin() { return this.fund.role === 'ADMIN'; },
+                fmtMoney(n) { return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); },
+                fmtDate(d) {
+                    if (!d) return '';
+                    const dt = new Date(String(d).slice(0, 10) + 'T00:00:00');
+                    return isNaN(dt.getTime()) ? String(d) : dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+                },
+                escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
+                async loadFund() {
+                    if (!db || !this.user.id) return;
+                    this.fund.loading = true;
+                    this.fundError = '';
+                    try {
+                        const { data, error } = await db.rpc('fund_get', { p_auth: this.fundAuth() });
+                        if (error) throw error;
+                        if (!data || data.status === 'DENIED') {
+                            this.fundDenied = true;
+                            this.fund = { ...this.fund, loaded: false, role: null, loading: false };
+                        } else {
+                            this.fundDenied = false;
+                            this.fund = { ...data, loaded: true, loading: false };
+                        }
+                    } catch(e) {
+                        console.error('[RPCA79] loadFund error:', e);
+                        this.fundError = 'โหลดข้อมูลเงินรุ่นไม่ได้ (' + (e.message || 'ไม่ทราบสาเหตุ') + ') — หากเพิ่งติดตั้ง ให้รัน supabase_fund.sql ก่อน';
+                        this.fund = { ...this.fund, loading: false };
+                    }
+                },
+                async submitFundCode() {
+                    const code = String(this.fundCodeInput || '').trim();
+                    if (!code) return;
+                    try { sessionStorage.setItem('fund_secret', code); } catch(e) {}
+                    this.fundCodeInput = '';
+                    await this.loadFund();
+                    if (this.fundDenied) {
+                        try { sessionStorage.removeItem('fund_secret'); } catch(e) {}
+                        Swal.fire('ไม่พบรหัส', 'รหัสประจำตัวไม่ถูกต้อง', 'error');
+                    }
+                },
+                async fundWrite(fn, args, okMsg) {
+                    Swal.fire({ title: 'กำลังบันทึก...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+                    try {
+                        const { data, error } = await db.rpc(fn, { p_auth: this.fundAuth(), ...args });
+                        if (error) throw error;
+                        if (!data || data.status !== 'OK') { Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบเท่านั้นที่แก้ไขได้', 'error'); return; }
+                        Swal.close();
+                        this.showToast(okMsg, 'success');
+                        await this.loadFund();
+                    } catch(e) {
+                        Swal.fire('Error', 'บันทึกไม่สำเร็จ: ' + (e.message || e), 'error');
+                    }
+                },
+                async editFundItem(kind, it = null) {
+                    const isW = kind === 'WELFARE';
+                    const v = it || {};
+                    const e = s => this.escHtml(s);
+                    const inp = 'class="swal2-input" style="margin:6px 0;width:100%;box-sizing:border-box"';
+                    const area = 'class="swal2-textarea" style="margin:6px 0;width:100%;box-sizing:border-box"';
+                    const { value } = await Swal.fire({
+                        title: (it ? 'แก้ไข' : 'เพิ่ม') + (isW ? 'สวัสดิการ' : 'การเรียกเก็บเงิน'),
+                        html: `<input id="fi-title" ${inp} placeholder="หัวข้อ" value="${e(v.title)}">`
+                            + `<input id="fi-amount" ${inp} type="number" inputmode="decimal" min="0" step="any" placeholder="${isW ? 'วงเงินช่วยเหลือ (บาท)' : 'จำนวนเงินต่อคน (บาท)'}" value="${v.amount == null ? '' : e(v.amount)}">`
+                            + (isW ? '' : `<input id="fi-due" ${inp} type="date" value="${e(v.due_date || '')}">`)
+                            + `<textarea id="fi-desc" ${area} rows="2" placeholder="รายละเอียด">${e(v.description)}</textarea>`
+                            + `<textarea id="fi-cond" ${area} rows="3" placeholder="เงื่อนไข">${e(v.conditions)}</textarea>`
+                            + `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input id="fi-active" type="checkbox" ${v.active === false ? '' : 'checked'}> แสดงให้สมาชิกเห็น</label>`,
+                        showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#2563eb',
+                        preConfirm: () => {
+                            const title = document.getElementById('fi-title').value.trim();
+                            if (!title) { Swal.showValidationMessage('กรุณากรอกหัวข้อ'); return false; }
+                            return {
+                                id: it ? it.id : null, kind, title,
+                                amount: document.getElementById('fi-amount').value,
+                                due_date: isW ? '' : document.getElementById('fi-due').value,
+                                description: document.getElementById('fi-desc').value,
+                                conditions: document.getElementById('fi-cond').value,
+                                active: document.getElementById('fi-active').checked
+                            };
+                        }
+                    });
+                    if (value) await this.fundWrite('fund_save_item', { p_item: value }, 'บันทึกเรียบร้อย');
+                },
+                async deleteFundItem(it) {
+                    const r = await Swal.fire({ title: 'ลบรายการนี้?', text: it.title, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
+                    if (r.isConfirmed) await this.fundWrite('fund_delete_item', { p_id: it.id }, 'ลบแล้ว');
+                },
+                async editFundTx(t = null) {
+                    const v = t || { kind: 'IN', tx_date: new Date().toISOString().slice(0, 10) };
+                    const e = s => this.escHtml(s);
+                    const inp = 'class="swal2-input" style="margin:6px 0;width:100%;box-sizing:border-box"';
+                    const { value } = await Swal.fire({
+                        title: t ? 'แก้ไขรายการเงิน' : 'เพิ่มรายการเงิน',
+                        html: `<select id="ft-kind" ${inp}>`
+                            + `<option value="IN" ${v.kind === 'IN' ? 'selected' : ''}>รับเข้า</option>`
+                            + `<option value="OUT" ${v.kind === 'OUT' ? 'selected' : ''}>จ่ายออก</option>`
+                            + `<option value="RESERVE" ${v.kind === 'RESERVE' ? 'selected' : ''}>หักสำรองไว้ (เช่น เลี้ยงรุ่น)</option></select>`
+                            + `<input id="ft-title" ${inp} placeholder="รายการ" value="${e(v.title)}">`
+                            + `<input id="ft-amount" ${inp} type="number" inputmode="decimal" min="0" step="any" placeholder="จำนวนเงิน (บาท)" value="${v.amount == null ? '' : e(v.amount)}">`
+                            + `<input id="ft-date" ${inp} type="date" value="${e(String(v.tx_date || '').slice(0, 10))}">`
+                            + `<input id="ft-note" ${inp} placeholder="หมายเหตุ (ถ้ามี)" value="${e(v.note)}">`,
+                        showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#2563eb',
+                        preConfirm: () => {
+                            const title = document.getElementById('ft-title').value.trim();
+                            const amount = parseFloat(document.getElementById('ft-amount').value);
+                            if (!title) { Swal.showValidationMessage('กรุณากรอกรายการ'); return false; }
+                            if (!(amount > 0)) { Swal.showValidationMessage('จำนวนเงินต้องมากกว่า 0'); return false; }
+                            return { id: t ? t.id : null, kind: document.getElementById('ft-kind').value, title, amount, tx_date: document.getElementById('ft-date').value, note: document.getElementById('ft-note').value };
+                        }
+                    });
+                    if (value) await this.fundWrite('fund_save_tx', { p_tx: value }, 'บันทึกเรียบร้อย');
+                },
+                async deleteFundTx(t) {
+                    const r = await Swal.fire({ title: 'ลบรายการนี้?', text: t.title + ' ฿' + this.fmtMoney(t.amount), icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
+                    if (r.isConfirmed) await this.fundWrite('fund_delete_tx', { p_id: t.id }, 'ลบแล้ว');
+                },
 
                 toggleDarkMode() { this.darkMode = !this.darkMode; localStorage.setItem('darkMode', this.darkMode); },
-                toggleSidebar() { this.sidebarCollapsed = !this.sidebarCollapsed; localStorage.setItem('sidebarCollapsed', JSON.stringify(this.sidebarCollapsed)); },
-                toggleBureauSelector() { this.bureauSelectorCollapsed = !this.bureauSelectorCollapsed; localStorage.setItem('bureauSelectorCollapsed', JSON.stringify(this.bureauSelectorCollapsed)); },
                 // userId -> the position that user actually selected in the live round
                 get positionByUser() {
                     const map = {};
@@ -2039,92 +1339,7 @@
                 },
 
                 // ===== PDF export (หน้าสรุป) =====
-                get printTotals() {
-                    return { total: this.positions.length, taken: this.positions.filter(p => p[3] !== 'AVAILABLE').length };
-                },
-                get printReportGroups() {
-                    const userMap = {};
-                    this.users.forEach(u => { userMap[String(u[0]).trim()] = u; });
-                    return this.uniqueRegions.map(region => {
-                        const items = this.positions.filter(p => p[2] === region)
-                            .sort((a, b) => a[0].localeCompare(b[0]))
-                            .map(p => {
-                                const taken = p[3] !== 'AVAILABLE';
-                                const holder = taken && p[4] ? userMap[String(p[4]).trim()] : null;
-                                return { id: p[0], name: p[1], sub: this.subtextFor(p), taken, queue: holder ? holder[0] : (p[4] || ''), holder: holder ? holder[1] : (taken ? 'ลำดับ ' + p[4] : '') };
-                            });
-                        return { name: region, items, total: items.length, taken: items.filter(i => i.taken).length };
-                    });
-                },
                 // ===== Excel export (หน้าสรุป) =====
-                async loadXlsx() {
-                    if (window.XLSX) return window.XLSX;
-                    await new Promise((resolve, reject) => {
-                        const s = document.createElement('script');
-                        s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-                        s.onload = resolve; s.onerror = () => reject(new Error('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ'));
-                        document.head.appendChild(s);
-                    });
-                    return window.XLSX;
-                },
-                buildSummaryWorkbook(XLSX) {
-                    const groups = this.printReportGroups;
-                    const totals = this.printTotals;
-                    const stamp = new Date().toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
-                    const fit = (rows, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws['!cols'] = widths.map(w => ({ wch: w })); return ws; };
-
-                    const sumRows = [
-                        ['สรุปผลการเลือกตำแหน่ง นรต. รุ่นที่ 79'],
-                        ['ข้อมูล ณ', stamp],
-                        [],
-                        ['กองบัญชาการ / ภาค', 'ทั้งหมด', 'เลือกแล้ว', 'ว่าง'],
-                        ...groups.map(g => [g.name, g.total, g.taken, g.total - g.taken]),
-                        ['รวม', totals.total, totals.taken, totals.total - totals.taken]
-                    ];
-
-                    const posRows = [['กองบัญชาการ / ภาค', 'ที่', 'รหัสตำแหน่ง', 'ตำแหน่ง', 'สังกัด', 'ลำดับผู้เลือก', 'ผู้เลือก', 'สถานะ']];
-                    groups.forEach(g => g.items.forEach((r, i) => posRows.push([
-                        g.name, i + 1, r.id, r.name, r.sub || '',
-                        r.taken && r.queue !== '' ? Number(r.queue) : '', r.taken ? r.holder : '', r.taken ? 'เลือกแล้ว' : 'ว่าง'
-                    ])));
-
-                    const posMap = this.positionByUser;
-                    const personRows = [['ลำดับ', 'ชื่อ-สกุล', 'กองบัญชาการ / ภาค', 'ตำแหน่ง', 'สังกัด']];
-                    [...this.users].filter(u => parseInt(u[0]) > 0).sort((a, b) => parseInt(a[0]) - parseInt(b[0])).forEach(u => {
-                        const p = posMap[String(u[0]).trim()];
-                        personRows.push([Number(u[0]), u[1], p ? p[2] : '', p ? p[1] : 'ยังไม่ได้เลือก', p ? this.subtextFor(p) : '']);
-                    });
-
-                    const wsPos = fit(posRows, [22, 6, 12, 34, 24, 14, 38, 12]);
-                    wsPos['!autofilter'] = { ref: 'A1:H' + posRows.length };
-                    const wsPerson = fit(personRows, [8, 38, 22, 34, 24]);
-                    wsPerson['!autofilter'] = { ref: 'A1:E' + personRows.length };
-
-                    const wb = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(wb, fit(sumRows, [28, 12, 12, 10]), 'สรุป');
-                    XLSX.utils.book_append_sheet(wb, wsPos, 'รายการตำแหน่ง');
-                    XLSX.utils.book_append_sheet(wb, wsPerson, 'รายชื่อตามลำดับ');
-                    return wb;
-                },
-                async exportSummaryExcel() {
-                    try {
-                        const XLSX = await this.loadXlsx();
-                        const wb = this.buildSummaryWorkbook(XLSX);
-                        XLSX.writeFile(wb, 'สรุปผลการเลือกตำแหน่ง นรต79 ' + new Date().toLocaleDateString('th-TH').replace(/\//g, '-') + '.xlsx');
-                    } catch (e) {
-                        Swal.fire('ส่งออก Excel ไม่สำเร็จ', (e && e.message ? e.message : '') + ' (ลองเปิดลิงก์ใน Chrome/Safari แล้วกดใหม่)', 'error');
-                    }
-                },
-                exportSummaryPdf() {
-                    const now = new Date();
-                    this.printTimestamp = now.toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
-                    this.printReady = true;
-                    const oldTitle = document.title;
-                    document.title = 'สรุปผลการเลือกตำแหน่ง นรต79 ' + now.toLocaleDateString('th-TH').replace(/\//g, '-');
-                    const cleanup = () => { this.printReady = false; document.title = oldTitle; window.removeEventListener('afterprint', cleanup); };
-                    window.addEventListener('afterprint', cleanup);
-                    this.$nextTick(() => setTimeout(() => window.print(), 150));
-                },
                 get filteredDirectoryUsers() {
                     const start = (this.directoryPage - 1) * this.directoryPageSize;
                     return this.matchedDirectoryUsers.slice(start, start + this.directoryPageSize);
@@ -2180,39 +1395,7 @@
                     });
                 },
 
-                get progressPercent() { return this.positions.length ? (this.positions.filter(p => p[3]!=='AVAILABLE').length/this.positions.length)*100 : 0; },
 
-                openAnalysisPage() {
-                    if (!this.analysisQueueNum && this.user && this.user.id) this.analysisQueueNum = parseInt(this.user.id);
-                    this.switchPage('analysis');
-                },
-                get analysisRegionPickList() {
-                    if (!this.analysisSelectedRegion) return [];
-                    return this.positions
-                        .filter(p => p[2] === this.analysisSelectedRegion && p[3] !== 'AVAILABLE' && p[4])
-                        .map(p => {
-                            const u = this.users.find(x => String(x[0]).trim() === String(p[4]).trim());
-                            return { id: p[4], name: u ? u[1] : ('ลำดับ ' + p[4]), posName: p[1] };
-                        })
-                        .sort((a, b) => parseInt(a.id) - parseInt(b.id));
-                },
-                get analysisRegionTotal() {
-                    if (!this.analysisSelectedRegion) return 0;
-                    return this.positions.filter(p => p[2] === this.analysisSelectedRegion).length;
-                },
-                get analysisPeopleAheadWaiting() {
-                    const target = parseInt(this.analysisQueueNum);
-                    if (!target || isNaN(target)) return 0;
-                    return this.users.filter(u => parseInt(u[0]) < target && String(u[3]).toUpperCase() === 'WAITING').length;
-                },
-                get analysisAvailableByRegion() {
-                    return this.uniqueRegions.map(region => {
-                        const items = this.positions.filter(p => p[2] === region);
-                        const available = items.filter(p => p[3] === 'AVAILABLE').length;
-                        return { name: region, available, total: items.length, pct: items.length ? Math.round((available / items.length) * 100) : 0 };
-                    }).filter(row => row.available > 0);
-                },
-                getUserName(id) { const u = this.users.find(x => String(x[0]).trim() == String(id).trim()); return u ? u[1] : id; },
                 subtextFor(pos) {
                     if (!pos[5]) return '';
                     // pos[5] holds the province for ภ.1-9 positions, or the
@@ -2220,140 +1403,29 @@
                     // label it "ภ.จว." when it's actually a province.
                     return /^ภ\.\d/.test(pos[2]) ? 'ภ.จว.' + pos[5] : pos[5];
                 },
-                get prev3Users() { const cur = parseInt(this.config.current_queue); return this.users.filter(u => parseInt(u[0]) < cur).sort((a,b) => parseInt(b[0]) - parseInt(a[0])).slice(0, 3).reverse(); },
-                get next3Users() { const cur = parseInt(this.config.current_queue); return this.users.filter(u => parseInt(u[0]) > cur).sort((a,b) => parseInt(a[0]) - parseInt(b[0])).slice(0, 3); },
-                get dashboardList() { return this.users.filter(u => String(u[3]).toUpperCase() === 'SELECTED').map(u => { const pos = this.positions.find(p => String(p[4]).trim() == String(u[0]).trim()); return { id: u[0], name: u[1], pos: u[4], region: pos ? pos[2] : '-', time: u[5] }; }).sort((a,b) => parseInt(a.id) - parseInt(b.id)); },
                 
-                getRegionStats(region) { 
-                    let total = 0, taken = 0;
-                    for (let i = 0; i < this.positions.length; i++) {
-                        if (this.positions[i][2] === region) {
-                            total++;
-                            if (this.positions[i][3] !== 'AVAILABLE') taken++;
-                        }
-                    }
-                    return { total, taken, percent: total ? (taken/total)*100 : 0 };
-                },
 
-                isWishlist(id) { return this.wishlist.includes(id); },
-                toggleWishlist(id) { 
-                    if (this.wishlist.includes(id)) {
-                        this.wishlist = this.wishlist.filter(w => w !== id); 
-                    } else {
-                        this.wishlist.push(id); 
-                        this.wishlist = [...this.wishlist]; 
-                    }
-                    localStorage.setItem('wishlist', JSON.stringify(this.wishlist)); 
-                },
 
-                get availablePositions() {
-                    return this.positions
-                        .filter(p => p[3] === 'AVAILABLE')
-                        .sort((a, b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]));
-                },
                 
-                get wishlistAvailable() {
-                    return this.positions
-                        .filter(p => p[3] === 'AVAILABLE' && this.wishlist.includes(p[0]))
-                        .sort((a, b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]));
-                },
                 
-                get groupedPositions() {
-                    let filtered = this.positions.filter(p => {
-                        const matchesSearch = p[1].toLowerCase().includes(this.search.toLowerCase()) || (p[2] && p[2].toLowerCase().includes(this.search.toLowerCase()));
-                        const matchesRegion = this.filterRegion === '' || p[2] === this.filterRegion;
-                        let matchesStatus = true;
-                        if (this.filterStatus === 'AVAILABLE') matchesStatus = p[3] === 'AVAILABLE';
-                        if (this.filterStatus === 'TAKEN') matchesStatus = p[3] !== 'AVAILABLE';
-                        if (this.filterStatus === 'WISHLIST') matchesStatus = this.wishlist.includes(p[0]);
-                        return matchesSearch && matchesRegion && matchesStatus;
-                    });
-                    filtered.sort((a, b) => { if (a[2] !== b[2]) return a[2].localeCompare(b[2]); return a[0].localeCompare(b[0]); });
-                    const groups = {}; filtered.forEach(p => { if (!groups[p[2]]) groups[p[2]] = []; groups[p[2]].push(p); });
-                    return this.uniqueRegions.filter(region => groups[region]).map(region => ({ name: region, items: groups[region] }));
-                },
 
-                get dashboardGroupedPositions() {
-                    const s = this.dashboardSearch.toLowerCase();
-                    return this.uniqueRegions
-                        .filter(r => this.dashboardFilterRegion === 'ALL' || this.dashboardFilterRegion === r)
-                        .map(region => {
-                            let items = this.positions.filter(p => p[2] === region);
-                            if (s) items = items.filter(p => p[1].toLowerCase().includes(s) || (p[5] && p[5].toLowerCase().includes(s)));
-                            return { name: region, items: items.sort((a, b) => a[0].localeCompare(b[0])) };
-                        }).filter(g => g.items.length > 0 || !s);
-                },
 
-                get isMyTurn() {
-                    if (!this.user || !this.user.id) return false;
-                    const myId = Number(this.user.id);
-                    const currentQ = Number(this.config.current_queue);
-                    if (!myId || !currentQ || isNaN(myId) || isNaN(currentQ)) return false;
-                    
-                    const rawStatus = this.config.system_status;
-                    const systemOpen = !rawStatus || String(rawStatus).trim().toUpperCase() === 'OPEN';
-                    
-                    const rawUserStatus = this.user.status || 'WAITING';
-                    const notYetSelected = String(rawUserStatus).trim().toUpperCase() !== 'SELECTED';
-                    
-                    return myId === currentQ && systemOpen && notYetSelected;
-                },
 
-                // Regions reserved for a special-quota group — only cadets tagged with a
-                // matching user.specialGroup may select from these. Everyone else sees a
-                // "สงวนสำหรับโครงการพิเศษ" placeholder instead of the เลือก button.
-                SPECIAL_QUOTA_REGIONS: ['ถวายความปลอดภัย', 'โควตาชายแดนใต้'],
-                isSpecialQuotaRegion(region) { return this.SPECIAL_QUOTA_REGIONS.includes(region); },
-                canSelectPosition(pos) {
-                    if (!this.isMyTurn || pos[3] !== 'AVAILABLE') return false;
-                    if (!this.isSpecialQuotaRegion(pos[2])) return true;
-                    return this.user && this.user.specialGroup === pos[2];
-                },
-                isReservedForOthers(pos) {
-                    return this.isMyTurn && pos[3] === 'AVAILABLE' && this.isSpecialQuotaRegion(pos[2]) && (!this.user || this.user.specialGroup !== pos[2]);
-                },
 
-                get nextUser() { const nextId = parseInt(this.config.current_queue) + 1; const u = this.users.find(u => parseInt(u[0]) === nextId); return u ? {id: u[0], name: u[1]} : null; },
-                get prevUser() { const prevId = parseInt(this.config.current_queue) - 1; const u = this.users.find(u => parseInt(u[0]) === prevId); return u ? {id: u[0], name: u[1]} : null; },
-                get currentUserObj() { const currId = parseInt(this.config.current_queue); const u = this.users.find(u => parseInt(u[0]) === currId); return u ? {id: u[0], name: u[1]} : null; },
 
-                toggleDashboardFullscreen() {
-                    this.isDashboardFullscreen = !this.isDashboardFullscreen;
-                    if (this.isDashboardFullscreen) document.body.classList.add('overflow-hidden');
-                    else document.body.classList.remove('overflow-hidden');
-                },
-                scrollToDashboardRegion(region) {
-                    if (this.dashboardFilterRegion !== 'ALL' && this.dashboardFilterRegion !== region) this.dashboardFilterRegion = 'ALL';
-                    this.$nextTick(() => {
-                        const el = document.getElementById('dash-region-' + region);
-                        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    });
-                },
-                getPositionsByRegion(region) {
-                    return this.positions.filter(p => p[2] === region).sort((a, b) => a[0].localeCompare(b[0]));
-                },
                 getRegionColorClass(region) {
                     const map = { 'บช.น.': 'bg-blue-600', 'ภ.1': 'bg-red-600', 'ภ.2': 'bg-orange-500', 'ภ.3': 'bg-green-600', 'ภ.4': 'bg-gradient-to-r from-purple-600 to-fuchsia-600', 'ภ.5': 'bg-pink-600', 'ภ.6': 'bg-teal-600', 'ภ.7': 'bg-yellow-600', 'ภ.8': 'bg-indigo-600', 'ภ.9': 'bg-cyan-600', 'ตชด.': 'bg-emerald-700', 'สพฐ.ตร.': 'bg-slate-700', 'บช.ก.': 'bg-yellow-700', 'บช.ตชด.': 'bg-emerald-700', 'บช.ส.': 'bg-violet-700', 'บช.สอท.': 'bg-sky-600', 'ถวายความปลอดภัย': 'bg-amber-600', 'โควตาชายแดนใต้': 'bg-rose-600' };
                     return map[region] || 'bg-slate-700';
                 },
 
-                openPosDetail(pos) {
-                    this.selectedDetailPos = pos;
-                    this.posDetailModalOpen = true;
-                    setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 50);
-                },
 
                 initApp() {
-                    // /?print=summary pre-renders the summary report so the browser's own
-                    // "print / save as PDF" produces it directly (also used for headless export).
-                    if (new URLSearchParams(location.search).get('print') === 'summary') {
-                        this.printTimestamp = new Date().toLocaleString('th-TH', { dateStyle: 'long', timeStyle: 'short' });
-                        this.printReady = true;
-                    }
                     this.fetchData();
                     this.initRealtime();
                     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.fetchData(); });
                     this.initLiff();
+                    this.$watch('currentPage', p => { if (p === 'fund') this.loadFund(); });
+                    this.$watch('lineProfile', () => { if (this.currentPage === 'fund') this.loadFund(); });
                     setInterval(() => { if (!document.hidden) this.fetchData(); }, 60000);
                 },
 
@@ -2371,204 +1443,10 @@
                     }, duration);
                 },
 
-                triggerMyTurn() {
-                    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
-                    this.myTurnSheetOpen = true;
-                    this.showToast('🔔 ถึงคิวของคุณแล้ว! กรุณาเลือกตำแหน่ง', 'success', 5000);
-                    if (this.currentPage !== 'home') this.switchPage('home');
-                    else window.scrollTo({ top: 0, behavior: 'smooth' });
-                },
 
-                async sendGroupNotification(pos, targetUser = null) {
-                    let liffReady = false;
-                    try {
-                        liffReady = window.liff && liff.isLoggedIn() && liff.getContext() && liff.getContext().type !== "none";
-                    } catch(e) { liffReady = false; }
-                    
-                    if (!liffReady) {
-                        // Show warning toast so admin knows LINE notification was NOT sent
-                        this.showToast('⚠️ ไม่ได้เปิดผ่าน LINE: ไม่มีการส่งแจ้งกลุ่ม กรุณาเปิดลิงก์ผ่านแอป LINE', 'warning');
-                        return;
-                    }
 
-                    const actingUser = targetUser || this.user;
-                    const currentQ = parseInt(this.config.current_queue);
-                    const nextU = this.users.find(u => parseInt(u[0]) === currentQ);
-
-                    const nextName = nextU ? nextU[1] : "ไม่ระบุชื่อ";
-                    const nextLineId = nextU ? nextU[6] : null; 
-
-                    const userPicUrl = actingUser.pictureUrl || "https://img2.pic.in.th/S__30990508.jpg";
-                    const format = String(this.config.flex_format || localStorage.getItem('flex_format') || '1');
-                    
-                    let messages = [];
-
-                    if (format === '1') {
-                        // รูปแบบ 1: แสดงสถานที่ที่เลือก + แยกข้อมูลคิวถัดไปใน Flex กล่องที่ 2
-                        messages.push({
-                            type: "flex",
-                            altText: `อัปเดต: คิวที่ ${actingUser.id} เลือกตำแหน่งแล้ว`,
-                            contents: {
-                                type: "bubble",
-                                size: "mega",
-                                body: {
-                                    type: "box",
-                                    layout: "vertical",
-                                    paddingAll: "md",
-                                    contents: [
-                                        {
-                                            type: "box",
-                                            layout: "horizontal",
-                                            spacing: "md",
-                                            alignItems: "center",
-                                            contents: [
-                                                {
-                                                    type: "box", layout: "vertical", width: "45px", height: "45px", cornerRadius: "100px",
-                                                    contents: [{ type: "image", url: userPicUrl, size: "full", aspectMode: "cover", aspectRatio: "1:1" }]
-                                                },
-                                                {
-                                                    type: "box", layout: "vertical",
-                                                    contents: [
-                                                        { type: "text", text: `ลำดับคิวที่ ${actingUser.id}`, size: "xs", color: "#42659c", weight: "bold" },
-                                                        { type: "text", text: `${actingUser.name}`, size: "sm", weight: "bold", wrap: true },
-                                                        { type: "text", text: "RPCA 79 - SELECTION", size: "xxs", color: "#aaaaaa", margin: "none" }
-                                                    ]
-                                                }
-                                            ]
-                                        },
-                                        {
-                                            type: "box",
-                                            layout: "vertical",
-                                            margin: "md",
-                                            backgroundColor: "#f4f6f8",
-                                            cornerRadius: "md",
-                                            paddingAll: "sm",
-                                            spacing: "xs",
-                                            contents: [
-                                                { type: "text", text: "ตำแหน่งที่เลือก (Selected)", size: "xxs", color: "#8c8c8c" },
-                                                { type: "text", text: `${pos[1]}`, size: "sm", weight: "bold", color: "#111111" },
-                                                { type: "text", text: `📍 สังกัด: ${pos[2]}`, size: "xs", color: "#42659c" }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            }
-                        });
-
-                    } else {
-                        // รูปแบบ 2: ซ่อนสถานที่ + แจ้งแค่คิวถัดไป
-                        messages.push({
-                            type: "flex",
-                            altText: `อัปเดตสถานะการเลือกตำแหน่ง`,
-                            contents: {
-                                type: "bubble",
-                                size: "mega",
-                                body: {
-                                    type: "box",
-                                    layout: "vertical",
-                                    paddingAll: "md",
-                                    contents: [
-                                        {
-                                            type: "box",
-                                            layout: "vertical",
-                                            alignItems: "center",
-                                            margin: "sm",
-                                            contents: [
-                                                { type: "text", text: "✅ เสร็จสิ้นการเลือกตำแหน่ง", size: "sm", color: "#10b981", weight: "bold" },
-                                                { type: "text", text: `คิวที่ ${actingUser.id}`, size: "xl", weight: "bold", margin: "sm", color: "#1e293b" },
-                                                { type: "text", text: `${actingUser.name}`, size: "xs", color: "#64748b" }
-                                            ]
-                                        },
-                                        { type: "separator", margin: "md" },
-                                        {
-                                            type: "box",
-                                            layout: "vertical",
-                                            margin: "md",
-                                            backgroundColor: "#fff1f2",
-                                            cornerRadius: "md",
-                                            paddingAll: "sm",
-                                            contents: [
-                                                { type: "text", text: "👉 ลำดับต่อไป (Next Queue)", size: "xs", color: "#e11d48", weight: "bold" },
-                                                { type: "text", text: `คิวที่ ${currentQ} : ${nextName}`, size: "sm", weight: "bold", wrap: true, margin: "xs", color: "#881337" }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            }
-                        });
-                    }
-                    
-                    try {
-                        await liff.sendMessages(messages);
-                        this.showToast('ส่งแจ้งเตือนเข้ากลุ่มสำเร็จ', 'success');
-                    } catch (err) {
-                        console.error("LIFF Send Messages Error: ", err);
-                    }
-                },
-
-                confirmSelect(pos) {
-                    Swal.fire({ title: 'ยืนยันเลือก?', text: pos[1] + ' (' + pos[2] + ')', icon: 'question', showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก' }).then(async (result) => {
-                        if (result.isConfirmed) {
-                            if (this.isSubmitting) return;
-                            if (!this.isMyTurn) {
-                                Swal.fire('หมดสิทธิ์', 'ไม่ใช่คิวของคุณหรือระบบปิดอยู่', 'warning');
-                                return;
-                            }
-                            const currentPos = this.positions.find(p => p[0] == pos[0]);
-                            if (!currentPos || currentPos[3] !== 'AVAILABLE') {
-                                Swal.fire('เสียใจด้วย', 'ตำแหน่งนี้ถูกเลือกไปแล้ว', 'error');
-                                return;
-                            }
-                            if (this.isSpecialQuotaRegion(currentPos[2]) && (!this.user || this.user.specialGroup !== currentPos[2])) {
-                                Swal.fire('เลือกไม่ได้', 'ตำแหน่งนี้สงวนสำหรับคนในโครงการพิเศษเท่านั้น', 'warning');
-                                return;
-                            }
-                            this.isSubmitting = true;
-                            Swal.fire({title: 'Saving...', didOpen:()=>Swal.showLoading()});
-                            try {
-                                const { data, error } = await db.rpc('select_position', { p_user_id: parseInt(this.user.id), p_pos_id: String(pos[0]) });
-                                if (error) throw error;
-                                this.isSubmitting = false;
-                                if(data.status === 'SUCCESS') {
-                                    this.config = { ...this.config, current_queue: parseInt(this.config.current_queue) + 1 };
-                                    if (navigator.vibrate) navigator.vibrate([100, 60, 100, 60, 200]);
-                                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#2563eb', '#22c55e', '#fbbf24'] });
-                                    this.selectedSlipData = { posName: pos[1], posRegion: pos[2] };
-                                    this.showSlip = true; 
-                                    Swal.close(); 
-                                    this.switchPage('dashboard'); 
-                                    this.fetchData(); 
-                                    this.sendGroupNotification(pos);
-                                } else { 
-                                    Swal.fire('ไม่สำเร็จ', data.msg || 'กรุณาลองใหม่', 'error');
-                                    this.fetchData();
-                                }
-                            } catch(e) { 
-                                this.isSubmitting = false;
-                                console.error('[RPCA79] confirmSelect error:', e);
-                                Swal.fire('Error', 'เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
-                                this.fetchData();
-                            }
-                        }
-                    });
-                },
 
                 // NEW: ฟังก์ชันบันทึกการตั้งค่ารูปแบบการแจ้งเตือน
-                async saveFlexFormat() {
-                    try {
-                        const format = this.config.flex_format || '1';
-                        const { error } = await db.from('config').update({ flex_format: format }).eq('id', 1);
-                        if (error) {
-                            console.warn('Column flex_format does not exist in config table. Storing in localStorage instead.');
-                            localStorage.setItem('flex_format', format);
-                            this.showToast('บันทึกในเครื่องของคุณแล้ว (กรุณาเพิ่ม Column ใน DB หากต้องการให้ครอบคลุมทุกคน)', 'warning', 5000);
-                        } else {
-                            this.showToast('บันทึกรูปแบบการแจ้งเตือนเรียบร้อยแล้ว', 'success');
-                        }
-                    } catch(e) {
-                        console.error('saveFlexFormat Error:', e);
-                    }
-                },
 
                 initRealtime() {
                     if (!db) return;
@@ -2594,15 +1472,6 @@
                         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'positions' }, () => { debouncedFetch(); })
                         .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'positions' }, () => { debouncedFetch(); })
                         
-                        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'config' }, payload => {
-                            const oldQueue = this.config.current_queue;
-                            if (payload.new) {
-                                this.config = { ...this.config, ...payload.new };
-                            }
-                            if (parseInt(this.user.id) === payload.new.current_queue && oldQueue !== payload.new.current_queue) {
-                                if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-                            }
-                        })
 
                         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'users' }, payload => {
                              if (payload.new) {
@@ -2634,14 +1503,6 @@
                              }
                         })
 
-                        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'logs' }, payload => {
-                            if (payload.new) {
-                                const l = payload.new;
-                                this.serverLogs.unshift([l.created_at, l.user_id, l.user_name, l.pos_id, l.pos_name, l.pos_region]);
-                                if (this.serverLogs.length > 50) this.serverLogs.pop();
-                                this.serverLogs = [...this.serverLogs];
-                            }
-                        })
                         
                         .subscribe((status) => {
                             if (status === 'SUBSCRIBED') {
@@ -2674,22 +1535,17 @@
                     this._pendingFetch = false;
                     this.isFetching = true;
                     try {
-                        const [configRes, usersRes, posRes, logsRes] = await Promise.all([
+                        const [configRes, usersRes, posRes] = await Promise.all([
                             db.from('config').select('*').eq('id', 1).single(),
                             db.from('users').select('*').order('id', { ascending: true }),
-                            db.from('positions').select('*'),
-                            db.from('logs').select('*').order('created_at', { ascending: false }).limit(5)
+                            db.from('positions').select('*')
                         ]);
                         
                         if (configRes.data) {
                             this.config = { ...configRes.data };
-                            if (!this.config.flex_format) {
-                                this.config.flex_format = localStorage.getItem('flex_format') || '1';
-                            }
                         }
                         if (posRes.data) this.positions = posRes.data.map(p => [p.id, p.name, p.region, p.status, p.taken_by_user_id, p.province, p.special_note]);
                         if (usersRes.data) this.users = usersRes.data.map(u => [u.id, u.name, u.code, u.status, u.selected_pos_name, u.selected_at, u.line_user_id, u.line_display_name, u.is_admin, u.phone, u.address, u.province, u.line_contact, u.facebook, u.ig, u.profile_pic, u.official_position, u.onboarding_completed, u.nickname, u.special_group]);
-                        if (logsRes.data) this.serverLogs = logsRes.data.map(l => [l.created_at, l.user_id, l.user_name, l.pos_id, l.pos_name, l.pos_region]);
                         this.isInitialLoading = false;
                         this.connectionError = false;
                         
@@ -2890,6 +1746,7 @@
                         if(String(this.loginCode).trim() == String(configData.admin_pass).trim()) {
                             this.user = { role: 'ADMIN', id: 'ADMIN', name: 'Administrator', status: 'SYSTEM', pictureUrl: null };
                             localStorage.setItem('user_session', JSON.stringify(this.user));
+                            try { sessionStorage.setItem('fund_secret', String(this.loginCode).trim()); } catch(e) {}
                             this.switchPage('admin_panel');
                             return;
                         }
@@ -2898,7 +1755,8 @@
                         else { 
                             this.user = { role: 'USER', id: userData.id, name: userData.name, status: userData.status, lineLinked: !!userData.line_user_id, lineDisplayName: userData.line_display_name || null, pictureUrl: null, onboardingCompleted: !!userData.onboarding_completed }; 
                             localStorage.setItem('user_session', JSON.stringify(this.user)); 
-                            this.switchPage('home');
+                            try { sessionStorage.setItem('fund_secret', String(this.loginCode).trim()); } catch(e) {}
+                            this.switchPage('directory');
                             this.fetchData();
                         }
                     } catch(e) { Swal.fire('Error', 'เกิดข้อผิดพลาด', 'error'); }
@@ -2912,24 +1770,6 @@
                     this.switchPage('login'); 
                 },
 
-                adminAction(action) {
-                    Swal.fire({title: 'Confirm?', text: action, icon: 'warning', showCancelButton: true}).then(async r => {
-                        if(r.isConfirmed) {
-                            Swal.fire({title: 'Processing...', didOpen:()=>Swal.showLoading()});
-                            try { 
-                                if (action === 'BACKUP') {
-                                    Swal.fire('Info', 'การ Backup ระบบของ Supabase จะทำให้อัตโนมัติในระบบหลังบ้านครับ', 'info'); return;
-                                }
-                                const { error } = await db.rpc('exec_admin_action', { p_action: action });
-                                if (error) throw error;
-                                
-                                Swal.close(); this.fetchData(); 
-                            } catch(e) { Swal.fire('Error', 'เกิดข้อผิดพลาด: ' + e.message, 'error'); }
-                        }
-                    });
-                },
-                adminReset() { this.adminAction('RESET'); },
-                triggerBackup() { this.adminAction('BACKUP'); },
 
                 openAdminModal(action, data = null, type = 'USER') {
                     this.adminModalAction = action; this.adminModalOpen = true;
@@ -3014,96 +1854,9 @@
                     });
                 },
 
-                async submitAdminAssign() {
-                    if(!this.adminAssignUserId || !this.adminAssignPosId) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกผู้ใช้งานและตำแหน่งให้ครบถ้วน', 'warning');
-                    Swal.fire({title: 'กำลังบันทึกข้อมูล...', didOpen:()=>Swal.showLoading()});
-                    try {
-                        const { error } = await db.rpc('admin_assign_position', {
-                            p_user_id: parseInt(this.adminAssignUserId),
-                            p_pos_id: String(this.adminAssignPosId)
-                        });
-                        if (error) throw error;
-                        
-                        const selectedPos = this.positions.find(p => String(p[0]) === String(this.adminAssignPosId));
-                        const targetUserArray = this.users.find(usr => String(usr[0]) === String(this.adminAssignUserId));
-                        const targetUserObj = {
-                            id: this.adminAssignUserId,
-                            name: targetUserArray ? targetUserArray[1] : 'นักเรียนนายร้อยตำรวจ',
-                            pictureUrl: 'https://img2.pic.in.th/S__30990508.jpg'
-                        };
-                        
-                        Swal.fire({
-                            title: 'สำเร็จ', 
-                            text: 'บันทึกการเลือกตำแหน่งแทนเรียบร้อยแล้ว', 
-                            icon: 'success',
-                            timer: 1500,
-                            showConfirmButton: false
-                        });
-                        
-                        // Increment current queue locally to reflect what admin_assign_position did
-                        this.config = { ...this.config, current_queue: parseInt(this.config.current_queue) + 1 };
-                        
-                        // Auto-select next user in queue to allow continuous assignment
-                        const nextUser = this.users.find(u => String(u[0]) === String(this.config.current_queue) && u[3] === 'WAITING');
-                        if (nextUser) {
-                            this.adminAssignUserId = nextUser[0];
-                            this.adminAssignSearch = 'คิวที่ ' + nextUser[0] + ' : ' + nextUser[1];
-                        } else {
-                            this.adminAssignUserId = '';
-                            this.adminAssignSearch = '';
-                        }
-                        this.adminAssignPosId = '';
-                        this.adminAssignPosSearch = '';
-                        
-                        if (selectedPos) {
-                            this.sendGroupNotification(selectedPos, targetUserObj);
-                        }
-                        
-                        this.fetchData();
-                    } catch(e) { Swal.fire('Error', 'เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + e.message, 'error'); }
-                },
 
-                async submitEditReassign() {
-                    if (!this.editReassignUserId || !this.editReassignPosId) return Swal.fire('แจ้งเตือน', 'กรุณาเลือกผู้ใช้งานและตำแหน่งใหม่ให้ครบถ้วน', 'warning');
-                    Swal.fire({title: 'กำลังบันทึกข้อมูล...', didOpen:()=>Swal.showLoading()});
-                    try {
-                        const { data, error } = await db.rpc('admin_reassign_position', {
-                            p_user_id: parseInt(this.editReassignUserId),
-                            p_new_pos_id: String(this.editReassignPosId)
-                        });
-                        if (error) throw error;
-                        if (data.status !== 'SUCCESS') {
-                            Swal.fire('ไม่สำเร็จ', data.msg || 'กรุณาลองใหม่', 'error');
-                            return;
-                        }
-                        Swal.fire({ title: 'สำเร็จ', text: data.msg, icon: 'success', timer: 1500, showConfirmButton: false });
-                        this.editReassignModalOpen = false;
-                        this.editReassignUserId = ''; this.editReassignUserSearch = '';
-                        this.editReassignPosId = ''; this.editReassignPosSearch = '';
-                        this.fetchData();
-                    } catch(e) { Swal.fire('Error', 'เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + e.message, 'error'); }
-                },
 
-                async setUserSpecialGroup(userId, group) {
-                    try {
-                        const { error } = await db.from('users').update({ special_group: group || null }).eq('id', userId);
-                        if (error) throw error;
-                        this.fetchData();
-                    } catch(e) { Swal.fire('Error', 'เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + e.message, 'error'); }
-                },
 
-                async toggleAdminRole(u) {
-                    const newStatus = !u[8];
-                    Swal.fire({title: 'กำลังอัปเดตสิทธิ์...', didOpen:()=>Swal.showLoading()});
-                    try {
-                        const { error } = await db.from('users').update({ is_admin: newStatus }).eq('id', u[0]);
-                        if (error) throw error;
-                        Swal.fire('สำเร็จ', newStatus ? 'มอบสิทธิ์ Admin เรียบร้อย' : 'ปลดสิทธิ์ Admin เรียบร้อย', 'success');
-                        this.fetchData();
-                    } catch(e) {
-                        Swal.fire('Error', 'เกิดข้อผิดพลาด: ' + e.message, 'error');
-                    }
-                },
 
                 formatTime(dateStr) {
                     if(!dateStr) return '-';
@@ -3160,7 +1913,7 @@
                                     const { data: res } = await db.from('users').select('*').eq('line_user_id', String(this.lineProfile.userId)).single();
                                     if (res) {
                                         this.user = { role: 'USER', id: res.id, name: res.name, status: res.status, lineLinked: true, lineDisplayName: res.line_display_name || this.lineProfile.displayName, pictureUrl: this.lineProfile.pictureUrl, onboardingCompleted: !!res.onboarding_completed };
-                                        localStorage.setItem('user_session', JSON.stringify(this.user)); this.switchPage('home');
+                                        localStorage.setItem('user_session', JSON.stringify(this.user)); this.switchPage('directory');
                                         if (res.profile_pic !== this.lineProfile.pictureUrl) this.syncLinePicture();
                                     } else {
                                         if (this.user && this.user.role !== 'ADMIN') this.openLineBindModal();
@@ -3197,7 +1950,7 @@
                         this.lineLoading = false;
                         if (res) {
                             this.user = { role: 'USER', id: res.id, name: res.name, status: res.status, lineLinked: true, lineDisplayName: res.line_display_name || this.lineProfile.displayName, pictureUrl: this.lineProfile.pictureUrl, onboardingCompleted: !!res.onboarding_completed };
-                            localStorage.setItem('user_session', JSON.stringify(this.user)); this.switchPage('home');
+                            localStorage.setItem('user_session', JSON.stringify(this.user)); this.switchPage('directory');
                             if (res.profile_pic !== this.lineProfile.pictureUrl) this.syncLinePicture();
                         } else { this.openLineBindModal(); }
                     } catch(e) { this.lineLoading = false; Swal.fire('Error', 'ไม่สามารถเชื่อมต่อ LINE ได้', 'error'); }
@@ -3369,52 +2122,5 @@
         </div>
     </div>
 
-    <!-- ===== PDF export: print-only summary report (rendered only while printing) ===== -->
-    <div id="print-report">
-        <template x-if="printReady">
-            <div>
-                <div class="pr-title">สรุปผลการเลือกตำแหน่ง นรต. รุ่นที่ 79</div>
-                <div class="pr-meta">
-                    ข้อมูล ณ <span x-text="printTimestamp"></span>
-                    &nbsp;•&nbsp; เลือกแล้ว <span x-text="printTotals.taken"></span> / <span x-text="printTotals.total"></span> ตำแหน่ง
-                    &nbsp;•&nbsp; เหลือว่าง <span x-text="printTotals.total - printTotals.taken"></span>
-                </div>
-
-                <table class="pr-summary">
-                    <thead><tr><th>กองบัญชาการ / ภาค</th><th class="num">ทั้งหมด</th><th class="num">เลือกแล้ว</th><th class="num">ว่าง</th></tr></thead>
-                    <tbody>
-                        <template x-for="g in printReportGroups" :key="'sum-' + g.name">
-                            <tr>
-                                <td x-text="g.name"></td>
-                                <td class="num" x-text="g.total"></td>
-                                <td class="num" x-text="g.taken"></td>
-                                <td class="num" x-text="g.total - g.taken"></td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
-
-                <template x-for="g in printReportGroups" :key="'reg-' + g.name">
-                    <div class="pr-region">
-                        <div class="pr-region-head" x-text="g.name + '  (เลือกแล้ว ' + g.taken + ' / ' + g.total + ')'"></div>
-                        <table>
-                            <thead><tr><th>ที่</th><th>ตำแหน่ง</th><th>สังกัด</th><th>ลำดับ</th><th>ผู้เลือก</th></tr></thead>
-                            <tbody>
-                                <template x-for="(row, i) in g.items" :key="row.id">
-                                    <tr>
-                                        <td class="idx" x-text="i + 1"></td>
-                                        <td x-text="row.name"></td>
-                                        <td x-text="row.sub || '-'"></td>
-                                        <td class="q" x-text="row.taken ? row.queue : ''"></td>
-                                        <td :class="row.taken ? '' : 'free'" x-text="row.taken ? row.holder : 'ว่าง'"></td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </div>
-                </template>
-            </div>
-        </template>
-    </div>
 </body>
 </html>
