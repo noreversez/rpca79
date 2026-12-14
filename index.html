@@ -1134,6 +1134,16 @@
         <button @click="dismissInstallBanner()" class="text-slate-400 hover:text-slate-600 shrink-0 p-1" title="ปิด"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
 
+    <div x-show="pairWaiting && !user.id" x-cloak x-transition
+         class="fixed left-4 right-4 top-20 z-[95] max-w-md mx-auto bg-emerald-600 text-white rounded-2xl shadow-2xl p-4 flex items-center gap-3">
+        <i data-lucide="loader-2" class="w-5 h-5 animate-spin shrink-0"></i>
+        <div class="min-w-0 flex-1 text-sm leading-snug">
+            <div class="font-bold">⏳ รอเข้าสู่ระบบ LINE</div>
+            <div class="text-[12px] text-emerald-50/90">ล็อกอินที่ LINE ให้เสร็จ แล้ว<b>กลับมาที่แอปนี้</b> ระบบจะเข้าสู่ระบบให้เอง</div>
+        </div>
+        <button @click="cancelPairing()" class="text-white/80 hover:text-white text-xs font-bold px-2 py-1 shrink-0">ยกเลิก</button>
+    </div>
+
     <nav class="mobile-bottom-nav">
         <div class="flex max-w-lg mx-auto">
             <button @click="switchPage('directory')" class="mobile-nav-item" :class="currentPage === 'directory' ? 'active' : ''">
@@ -1218,6 +1228,7 @@
                 lineLoading: false,
                 lineProfile: {},
                 lineDebug: [],
+                pairWaiting: false,
                 lineBindModalOpen: false,
                 lineBindStep: 1,
                 lineBindCode: '',
@@ -1235,7 +1246,9 @@
                 fundAuth() {
                     let secret = '';
                     try { secret = sessionStorage.getItem('fund_secret') || ''; } catch(e) {}
-                    return { secret, line_user_id: (this.lineProfile && this.lineProfile.userId) || '' };
+                    let saved = '';
+                    try { saved = localStorage.getItem('line_uid') || ''; } catch(e) {}
+                    return { secret, line_user_id: (this.lineProfile && this.lineProfile.userId) || saved };
                 },
                 get fundIsAdmin() { return this.fund.role === 'ADMIN'; },
                 fmtMoney(n) { return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); },
@@ -1331,6 +1344,7 @@
                     if (!LIFF_ID_CONFIGURED) return false;
                     try { if (sessionStorage.getItem('autoLoginTried') === '1') return false; } catch(e) {}
                     try { if (liff.isInClient()) return false; } catch(e) {}
+                    try { if (localStorage.getItem('pair_token') && Date.now() - Number(localStorage.getItem('pair_token_at')) < 10 * 60 * 1000) return false; } catch(e) {}
                     return !!(this._autoLogin || this.isStandalone);
                 },
                 isInAppBrowser() {
@@ -1393,6 +1407,74 @@
                     }).then(r => { if (inApp && r.isConfirmed) this.openInBrowser(); });
                 },
 
+                // ---------------- จับคู่การเข้าสู่ระบบ (แอปหน้าจอโฮมบน iPhone) ----------------
+                // แอปไอคอนเก็บข้อมูลแยกจาก Safari และหลังล็อกอิน LINE ระบบเด้งไปจบที่ Safari → ให้ Safari ล็อกอินแล้ว "ส่งต่อ" ผ่านโทเค็นใน DB (supabase_pairing.sql)
+                async startPairLogin() {
+                    if (!LIFF_ID_CONFIGURED) return;
+                    const tok = Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b => b.toString(16).padStart(2, '0')).join('');
+                    try { localStorage.setItem('pair_token', tok); localStorage.setItem('pair_token_at', String(Date.now())); } catch(e) {}
+                    this.pairWaiting = true;
+                    this.dbg('แอปหน้าจอโฮม: สร้างโทเค็นจับคู่ แล้วส่งไป LINE Login');
+                    this.showToast('กำลังพาไปเข้าสู่ระบบ LINE… ล็อกอินเสร็จแล้วให้กลับมาที่แอปนี้', 'info', 5000);
+                    try {
+                        await liff.init({ liffId: LIFF_ID });
+                        liff.login({ redirectUri: location.origin + location.pathname + '?pair=' + tok });
+                    } catch(e) {
+                        this.dbg('จับคู่ผิดพลาด: ' + (e && e.message));
+                        this.pairWaiting = false;
+                        try { localStorage.removeItem('pair_token'); } catch(_) {}
+                        Swal.fire('Error', 'ไม่สามารถเชื่อมต่อ LINE ได้' + (e && e.message ? '\n(' + e.message + ')' : ''), 'error');
+                    }
+                },
+                // ฝั่ง Safari: ล็อกอิน LINE เสร็จแล้ว บันทึกว่าโทเค็นของแอปไอคอน = ผู้ใช้คนนี้
+                async completePairing() {
+                    const tok = this._pairToken;
+                    const lineId = this.lineProfile && this.lineProfile.userId;
+                    if (!tok || !lineId || !db) return;
+                    try {
+                        const { data, error } = await db.rpc('pair_complete', { p_token: tok, p_line_user_id: String(lineId) });
+                        if (error) throw error;
+                        this.dbg('จับคู่กับแอปหน้าจอโฮม: ' + (data && data.status));
+                        if (data && data.status === 'OK') {
+                            this._pairToken = null;
+                            Swal.fire({ title: '✅ เชื่อมต่อ LINE สำเร็จ', html: 'กลับไปเปิดแอปที่หน้าจอโฮมได้เลย<br>ระบบจะเข้าสู่ระบบให้อัตโนมัติ 🎉', confirmButtonText: 'เข้าใจแล้ว 👍', confirmButtonColor: '#06C755' });
+                        }
+                    } catch(e) {
+                        this.dbg('จับคู่ผิดพลาด: ' + (e && e.message) + ' — หากเพิ่งติดตั้ง ให้รัน supabase_pairing.sql');
+                    }
+                },
+                // ฝั่งแอปไอคอน: ถามหาโทเค็นของตัวเอง ถ้า Safari จับคู่แล้วก็เข้าสู่ระบบทันที
+                async checkPairing() {
+                    if (this._pairChecking || this.user.id || !db) return;
+                    let tok = null, at = 0;
+                    try { tok = localStorage.getItem('pair_token'); at = Number(localStorage.getItem('pair_token_at')) || 0; } catch(e) {}
+                    if (!tok) { this.pairWaiting = false; return; }
+                    if (Date.now() - at > 10 * 60 * 1000) { this.cancelPairing(); return; }
+                    this._pairChecking = true;
+                    try {
+                        const { data } = await db.rpc('pair_check', { p_token: tok });
+                        if (data && data.status === 'OK' && data.user) {
+                            const u = data.user;
+                            this.user = { role: 'USER', id: u.id, name: u.name, status: u.status, lineLinked: true, lineDisplayName: u.line_display_name || null, pictureUrl: u.profile_pic || null, onboardingCompleted: !!u.onboarding_completed };
+                            try {
+                                localStorage.setItem('user_session', JSON.stringify(this.user));
+                                localStorage.setItem('line_uid', data.line_user_id || '');
+                                localStorage.removeItem('pair_token'); localStorage.removeItem('pair_token_at');
+                            } catch(e) {}
+                            this.pairWaiting = false;
+                            this.switchPage('directory');
+                            this.fetchData();
+                            this.showToast('เข้าสู่ระบบสำเร็จ 🎉 ยินดีต้อนรับ ' + (u.name || ''), 'success', 4000);
+                        } else if (data && data.status === 'INVALID') {
+                            this.cancelPairing();
+                        }
+                    } catch(e) { /* เน็ตหลุดชั่วคราว — ลองใหม่รอบถัดไป */ }
+                    finally { this._pairChecking = false; }
+                },
+                cancelPairing() {
+                    try { localStorage.removeItem('pair_token'); localStorage.removeItem('pair_token_at'); } catch(e) {}
+                    this.pairWaiting = false;
+                },
                 async loadDocs() {
                     if (!db || !this.user.id) return;
                     this.docsError = '';
@@ -1654,15 +1736,19 @@
                     // ?autologin=1 มาจากปุ่ม "เปิดในเบราว์เซอร์" → พาไปเชื่อมต่อ LINE ให้อัตโนมัติ (ดู wantAutoLogin)
                     const qs = new URLSearchParams(location.search);
                     this._autoLogin = qs.get('autologin') === '1';
-                    if (qs.has('autologin') || qs.has('openExternalBrowser')) {
-                        qs.delete('autologin'); qs.delete('openExternalBrowser');
+                    const pairParam = qs.get('pair');
+                    this._pairToken = /^[a-f0-9]{32,64}$/.test(pairParam || '') ? pairParam : null;   // มาจากแอปบนหน้าจอโฮม (ดู startPairLogin)
+                    if (qs.has('autologin') || qs.has('openExternalBrowser') || qs.has('pair')) {
+                        qs.delete('autologin'); qs.delete('openExternalBrowser'); qs.delete('pair');
                         const rest = qs.toString();
                         try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch(e) {}
                     }
                     this.setupInstall();
                     this.fetchData();
                     this.initRealtime();
-                    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.fetchData(); });
+                    document.addEventListener('visibilitychange', () => { if (!document.hidden) { this.fetchData(); this.checkPairing(); } });
+                    try { this.pairWaiting = !!localStorage.getItem('pair_token') && !this.user.id; } catch(e) {}
+                    setInterval(() => { if (!document.hidden) this.checkPairing(); }, 3000);
                     this.initLiff();
                     this.$watch('currentPage', p => { if (p === 'fund') this.loadFund(); else if (p === 'docs') this.loadDocs(); });
                     this.$watch('lineProfile', () => { if (this.currentPage === 'fund') this.loadFund(); else if (this.currentPage === 'docs') this.loadDocs(); });
@@ -1972,6 +2058,7 @@
                         localStorage.setItem('user_session', JSON.stringify(this.user));
                         this.lineLoading = false;
                         this.lineBindStep = 4;
+                        if (this._pairToken) this.completePairing();
                     } catch(e) {
                         this.lineLoading = false;
                         console.error(e);
@@ -2005,6 +2092,8 @@
                 logout() { 
                     this.user = {id: null, pictureUrl: null}; 
                     localStorage.removeItem('user_session'); 
+                    try { localStorage.removeItem('line_uid'); } catch(e) {}
+                    this.cancelPairing();
                     this.lineProfile = {}; 
                     try { if (window.liff && liff.isLoggedIn()) { liff.logout(); } } catch(e) {}
                     this.switchPage('login'); 
@@ -2147,6 +2236,7 @@
                         if (liff.isLoggedIn()) {
                             this.lineProfile = await liff.getProfile();
                             this.dbg('ได้โปรไฟล์: ' + (this.lineProfile.displayName || '?') + ' (…' + String(this.lineProfile.userId || '').slice(-4) + ')');
+                            if (this._pairToken) this.completePairing();
                             let saved = {id: null};
                             try {
                                 const val = localStorage.getItem('user_session');
@@ -2193,6 +2283,7 @@
                 },
 
                 async loginWithLine() {
+                    if (this.isStandalone && !this.user.id) { this.startPairLogin(); return; }
                     if (!LIFF_ID_CONFIGURED) { Swal.fire('แจ้งเตือน', 'กรุณาตั้งค่า LIFF_ID ก่อนใช้งาน', 'warning'); return; }
                     this.lineLoading = true;
                     try {
