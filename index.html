@@ -1314,8 +1314,38 @@
                     }
                     this.showInstallGuide();
                 },
+                isInAppBrowser() {
+                    const ua = navigator.userAgent;
+                    let inClient = false;
+                    try { inClient = !!(window.liff && liff.isInClient && liff.isInClient()); } catch(e) {}
+                    return inClient || /Line\/|FBAN|FBAV|Instagram|Messenger|; wv\)/i.test(ua);
+                },
+                // เด้งออกไปเปิดหน้านี้ในเบราว์เซอร์จริง (Safari/Chrome) — ติดตั้งลงหน้าจอโฮมได้เฉพาะจากเบราว์เซอร์จริง
+                openInBrowser() {
+                    const ua = navigator.userAgent;
+                    const clean = location.origin + location.pathname;      // ตัดพารามิเตอร์ของ LIFF ออก
+                    try {
+                        if (window.liff && liff.isInClient && liff.isInClient()) {
+                            liff.openWindow({ url: clean, external: true });
+                            return;
+                        }
+                    } catch(e) {}
+                    if (/Line\//i.test(ua)) {
+                        // เบราว์เซอร์ในแอป LINE: พารามิเตอร์นี้สั่งให้ LINE เปิดลิงก์ในเบราว์เซอร์ภายนอก
+                        location.href = clean + '?openExternalBrowser=1';
+                        return;
+                    }
+                    if (/Android/i.test(ua)) {
+                        // WebView อื่นบน Android: ส่ง intent ไปเปิดใน Chrome
+                        const u = new URL(clean);
+                        location.href = 'intent://' + u.host + u.pathname + '#Intent;scheme=' + u.protocol.replace(':', '') + ';package=com.android.chrome;end';
+                        return;
+                    }
+                    window.open(clean, '_blank', 'noopener');
+                },
                 showInstallGuide() {
                     const ua = navigator.userAgent;
+                    const inApp = this.isInAppBrowser();
                     const inLine = /Line\//i.test(ua);
                     const ios = /iPhone|iPad|iPod/i.test(ua);
                     const android = /Android/i.test(ua);
@@ -1333,13 +1363,15 @@
                         '📲 แตะ <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>',
                         '✅ แตะ <b>ติดตั้ง</b> เสร็จแล้ว!'
                     ]);
-                    const lineWarn = inLine ? `<div style="background:#fef3c7;color:#92400e;border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5">⚠️ ตอนนี้เปิดอยู่ใน <b>แอป LINE</b> ติดตั้งจากตรงนี้ไม่ได้<br>👉 แตะ <b>⋯</b> มุมขวาบน แล้วเลือก <b>เปิดในเบราว์เซอร์</b> ก่อน จากนั้นทำตามขั้นตอนด้านล่าง</div>` : '';
+                    const lineWarn = inApp ? `<div style="background:#fef3c7;color:#92400e;border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5">⚠️ ตอนนี้เปิดอยู่ใน <b>${inLine ? 'แอป LINE' : 'เบราว์เซอร์ในแอป'}</b> ติดตั้งจากตรงนี้ไม่ได้<br>👉 กดปุ่ม <b>🌐 เปิดในเบราว์เซอร์</b> ด้านล่างก่อน แล้วทำตามขั้นตอนที่ขึ้นในเบราว์เซอร์</div>` : '';
                     const note = `<div style="margin-top:12px;font-size:13px;color:#64748b;text-align:left">💡 เปิดครั้งแรกจากไอคอนบนหน้าจอโฮม อาจต้องเข้าสู่ระบบอีก 1 ครั้ง</div>`;
                     Swal.fire({
                         title: '📱 ติดตั้งบนหน้าจอโฮม',
                         html: lineWarn + (ios ? iosBlock : android ? androidBlock : iosBlock + androidBlock) + note,
-                        confirmButtonText: 'เข้าใจแล้ว 👍', confirmButtonColor: '#2563eb'
-                    });
+                        confirmButtonText: inApp ? '🌐 เปิดในเบราว์เซอร์' : 'เข้าใจแล้ว 👍',
+                        confirmButtonColor: inApp ? '#06C755' : '#2563eb',
+                        showCancelButton: inApp, cancelButtonText: 'ปิด'
+                    }).then(r => { if (inApp && r.isConfirmed) this.openInBrowser(); });
                 },
 
                 async loadDocs() {
