@@ -924,6 +924,14 @@
                 </div>
                 
                 <div x-show="lineBindStep === 1" class="space-y-4">
+                    <div x-show="lineProfile && lineProfile.displayName" class="flex items-center gap-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-xl px-3 py-2 text-xs font-bold">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                        <span>เข้าสู่ระบบ LINE แล้วในชื่อ <span x-text="lineProfile.displayName"></span> — แต่ยังไม่พบรหัสประจำตัวที่ผูกไว้ กรอกรหัสด้านล่างเพื่อเชื่อมต่อ</span>
+                    </div>
+                    <div x-show="lineDebug.length" class="rounded-xl bg-slate-100 dark:bg-slate-900/60 p-2 text-[10px] leading-snug font-mono text-slate-500 dark:text-slate-400 break-words">
+                        <div class="font-bold mb-0.5">🔎 สถานะการเชื่อมต่อ (ถ่ายภาพส่งให้ผู้ดูแลได้)</div>
+                        <template x-for="(l, i) in lineDebug" :key="i"><div x-text="'• ' + l"></div></template>
+                    </div>
                     <div class="bg-slate-50 dark:bg-slate-700 rounded-xl p-4 text-sm text-slate-600 dark:text-slate-300"><i data-lucide="info" class="w-4 h-4 text-blue-500 inline mr-1"></i>กรอกรหัสประจำตัวเพื่อเชื่อมโยงข้อมูล <span class="font-bold">(รหัสประจำตัวคือลำดับที่ท่านสอบได้)</span></div>
                     <input x-model="lineBindCode" type="number" placeholder="กรอกลำดับที่สอบได้ เช่น 15" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-4 font-bold text-center text-xl focus:ring-4 focus:ring-green-500/20 outline-none transition">
                     <button @click="proceedLineStep1()" :disabled="!lineBindCode || lineLoading" class="w-full bg-slate-800 dark:bg-slate-600 text-white py-3 rounded-xl font-bold transition flex items-center justify-center gap-2">
@@ -1209,6 +1217,7 @@
                 phoneSelectNumbers: [],
                 lineLoading: false,
                 lineProfile: {},
+                lineDebug: [],
                 lineBindModalOpen: false,
                 lineBindStep: 1,
                 lineBindCode: '',
@@ -1316,6 +1325,8 @@
                 },
                 // เข้าสู่ระบบ LINE อัตโนมัติ เมื่อ: เปิดมาจากปุ่ม "เปิดในเบราว์เซอร์" หรือเปิดจากไอคอนหน้าจอโฮมครั้งแรก (ยังไม่มี session)
                 // ลองครั้งเดียวต่อแท็บ (sessionStorage) กันวนลูปถ้าผู้ใช้กดยกเลิกที่หน้า LINE
+                // บันทึกขั้นตอนการเชื่อมต่อ LINE ไว้แสดงในหน้าต่างผูกบัญชี — ไว้ไล่สาเหตุเวลาเข้าสู่ระบบไม่สำเร็จบนเบราว์เซอร์/หน้าจอโฮม
+                dbg(msg) { this.lineDebug = [...this.lineDebug.slice(-7), msg]; try { console.info('[LINE]', msg); } catch(e) {} },
                 wantAutoLogin() {
                     if (!LIFF_ID_CONFIGURED) return false;
                     try { if (sessionStorage.getItem('autoLoginTried') === '1') return false; } catch(e) {}
@@ -2128,9 +2139,14 @@
                 async initLiff() {
                     if (!LIFF_ID_CONFIGURED) return;
                     try {
+                        this.dbg('เริ่ม LIFF | ' + (this._autoLogin ? 'autologin | ' : '') + (this.isStandalone ? 'หน้าจอโฮม | ' : '') + location.host);
                         await liff.init({ liffId: LIFF_ID });
+                        let os = '', inClient = false;
+                        try { os = liff.getOS(); inClient = liff.isInClient(); } catch(e) {}
+                        this.dbg('LIFF พร้อม | เข้าสู่ระบบ LINE=' + liff.isLoggedIn() + ' | ในแอป LINE=' + inClient + ' | ' + os);
                         if (liff.isLoggedIn()) {
                             this.lineProfile = await liff.getProfile();
+                            this.dbg('ได้โปรไฟล์: ' + (this.lineProfile.displayName || '?') + ' (…' + String(this.lineProfile.userId || '').slice(-4) + ')');
                             let saved = {id: null};
                             try {
                                 const val = localStorage.getItem('user_session');
@@ -2139,7 +2155,8 @@
 
                             if (!saved.id) {
                                 try {
-                                    const { data: res } = await db.from('users').select('*').eq('line_user_id', String(this.lineProfile.userId)).single();
+                                    const { data: res, error: lookupErr } = await db.from('users').select('*').eq('line_user_id', String(this.lineProfile.userId)).single();
+                                    this.dbg(res ? 'พบรหัสที่ผูกไว้: คิว ' + res.id : 'ไม่พบรหัสที่ผูกกับ LINE นี้' + (lookupErr ? ' (' + (lookupErr.code || lookupErr.message) + ')' : ''));
                                     if (res) {
                                         this.user = { role: 'USER', id: res.id, name: res.name, status: res.status, lineLinked: true, lineDisplayName: res.line_display_name || this.lineProfile.displayName, pictureUrl: this.lineProfile.pictureUrl, onboardingCompleted: !!res.onboarding_completed };
                                         localStorage.setItem('user_session', JSON.stringify(this.user)); this.switchPage('directory');
@@ -2158,6 +2175,7 @@
                         } else {
                             if (!this.user.id && this.wantAutoLogin()) {
                                 try { sessionStorage.setItem('autoLoginTried', '1'); } catch(e) {}
+                                this.dbg('กำลังพาไปเข้าสู่ระบบ LINE อัตโนมัติ');
                                 this.loginWithLine();
                                 return;
                             }
@@ -2167,6 +2185,7 @@
                         }
                     } catch(e) {
                         console.warn('LIFF init skipped:', e.message);
+                        this.dbg('LIFF ผิดพลาด: ' + (e && (e.code ? e.code + ' ' : '') + e.message));
                         if (this.user && this.user.role !== 'ADMIN' && (!this.user.id || !this.user.lineLinked)) {
                             this.openLineBindModal();
                         }
@@ -2178,7 +2197,7 @@
                     this.lineLoading = true;
                     try {
                         await liff.init({ liffId: LIFF_ID });
-                        if (!liff.isLoggedIn()) { liff.login({ redirectUri: window.location.href }); return; }
+                        if (!liff.isLoggedIn()) { this.dbg('ส่งไปหน้า LINE Login → กลับมาที่ ' + window.location.href); liff.login({ redirectUri: window.location.href }); return; }
                         this.lineProfile = await liff.getProfile();
                         const { data: res, error } = await db.from('users').select('*').eq('line_user_id', String(this.lineProfile.userId)).single();
                         this.lineLoading = false;
@@ -2187,7 +2206,11 @@
                             localStorage.setItem('user_session', JSON.stringify(this.user)); this.switchPage('directory');
                             if (res.profile_pic !== this.lineProfile.pictureUrl) this.syncLinePicture();
                         } else { this.openLineBindModal(); }
-                    } catch(e) { this.lineLoading = false; Swal.fire('Error', 'ไม่สามารถเชื่อมต่อ LINE ได้', 'error'); }
+                    } catch(e) {
+                        this.lineLoading = false;
+                        this.dbg('loginWithLine ผิดพลาด: ' + (e && (e.code ? e.code + ' ' : '') + e.message));
+                        Swal.fire('Error', 'ไม่สามารถเชื่อมต่อ LINE ได้' + (e && e.message ? '\n(' + e.message + ')' : ''), 'error');
+                    }
                 },
                 
                 openLineBindModal() {
