@@ -619,18 +619,52 @@
     <!-- ==================== เอกสารสำคัญของรุ่น ==================== -->
     <div x-show="currentPage === 'docs'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
         <div class="max-w-3xl mx-auto">
-            <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-2"><i data-lucide="folder-open" class="w-6 h-6 text-amber-500"></i> เอกสารสำคัญ</h2>
-            <p class="text-xs text-slate-400 mb-4">เอกสารสำคัญของรุ่น กดเพื่อเปิดไฟล์ใน Google Drive</p>
-            <div class="space-y-3">
-                <template x-for="(d, i) in docs" :key="d.url">
-                    <a :href="d.url" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 active:scale-[0.99] transition">
-                        <div class="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-6 h-6"></i></div>
-                        <div class="min-w-0 flex-1">
-                            <div class="font-bold text-slate-800 dark:text-white leading-snug" x-text="d.title"></div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">เปิดใน Google Drive</div>
+            <div class="flex items-center justify-between mb-1 gap-2">
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="folder-open" class="w-6 h-6 text-amber-500"></i> เอกสารสำคัญ</h2>
+                <button x-show="docsData.role === 'ADMIN' && !fundDenied" @click="editDoc()" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่มเอกสาร</button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">เอกสารสำคัญของรุ่น กดเพื่อเปิดไฟล์</p>
+
+            <div x-show="!user.id" class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 text-center">
+                <i data-lucide="lock" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                <p class="font-bold text-slate-700 dark:text-slate-200 mb-1">เฉพาะสมาชิกรุ่น</p>
+                <p class="text-sm text-slate-400 mb-5">กรุณาเข้าสู่ระบบก่อนดูเอกสาร</p>
+                <button @click="switchPage('login')" class="bg-blue-600 text-white px-6 py-3 rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 transition">เข้าสู่ระบบ</button>
+            </div>
+
+            <div x-show="user.id && fundDenied" class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-8 text-center">
+                <i data-lucide="shield-check" class="w-12 h-12 text-amber-400 mx-auto mb-3"></i>
+                <p class="font-bold text-slate-700 dark:text-slate-200 mb-1">ยืนยันตัวตนเพื่อดูเอกสาร</p>
+                <p class="text-sm text-slate-400 mb-4">กรอกรหัสประจำตัวของคุณ (หรือเปิดผ่านแอป LINE ที่ผูกบัญชีไว้)</p>
+                <div class="flex gap-2 max-w-xs mx-auto">
+                    <input type="password" x-model="fundCodeInput" @keyup.enter="submitFundCode()" placeholder="รหัสประจำตัว" class="w-full bg-slate-50 dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-xl px-4 py-3 font-bold text-center outline-none focus:ring-2 focus:ring-blue-500">
+                    <button @click="submitFundCode()" class="bg-blue-600 text-white px-5 rounded-xl shadow font-bold">ตกลง</button>
+                </div>
+            </div>
+
+            <div x-show="user.id && !fundDenied && docsError" class="bg-red-50 dark:bg-red-900/30 border border-red-100 dark:border-red-800 text-red-600 dark:text-red-300 rounded-2xl p-4 text-sm font-bold mb-4" x-text="docsError"></div>
+
+            <div x-show="user.id && !fundDenied && !docsData.loaded && !docsError" class="text-center text-slate-400 text-sm py-16">
+                <i data-lucide="loader-2" class="w-6 h-6 animate-spin mx-auto mb-2"></i> กำลังโหลด...
+            </div>
+
+            <div x-show="user.id && !fundDenied && docsData.loaded" class="space-y-3">
+                <div x-show="docsData.items.length === 0" class="text-sm text-slate-400 py-10 text-center">ยังไม่มีเอกสาร</div>
+                <template x-for="d in docsData.items" :key="d.id">
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <a :href="d.url" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 active:scale-[0.99] transition">
+                            <div class="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-slate-800 dark:text-white leading-snug" x-text="d.title"></div>
+                                <div class="text-[11px] text-slate-400 mt-0.5 truncate" x-text="docHost(d.url)"></div>
+                            </div>
+                            <i data-lucide="external-link" class="w-5 h-5 text-slate-300 shrink-0"></i>
+                        </a>
+                        <div x-show="docsData.role === 'ADMIN'" class="flex gap-4 px-4 py-2 border-t border-slate-100 dark:border-slate-700 text-xs font-bold">
+                            <button @click="editDoc(d)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
+                            <button @click="deleteDoc(d)" class="text-red-500 hover:text-red-700">ลบ</button>
                         </div>
-                        <i data-lucide="external-link" class="w-5 h-5 text-slate-300 shrink-0"></i>
-                    </a>
+                    </div>
                 </template>
             </div>
         </div>
@@ -1139,11 +1173,7 @@
                 currentPage: 'directory', config: {}, positions: [], users: [],
                 editProfileModalOpen: false, isSavingProfile: false, adminTab: 'users', adminModalOpen: false, adminModalAction: 'CREATE', adminFormData: {id:'', name:'', code:'', region:''}, directoryViewMode: localStorage.getItem('dirViewMode') || 'grid',
                 isInitialLoading: true, loginCode: '',
-                docs: [
-                    { title: 'แต่งตั้ง ร.ต.ต.', url: 'https://drive.google.com/file/d/1bf3zHjhEruMyA-ki9AxNtptGOzwf141-/view' },
-                    { title: 'แต่งตั้ง ร.ต.ท.', url: 'https://drive.google.com/file/d/1W5nFu_L4eV3yQF_4zQYpOlNAoY8nyBAN/view' },
-                    { title: 'คำสั่งให้ไปปฏิบัติหน้าที่', url: 'https://drive.google.com/file/d/1aQyi9RMVQzWo1mZVeWuJpMq2Nyiu8o7c/view' }
-                ],
+                docsData: { loaded: false, loading: false, role: null, items: [] }, docsError: '',
                 fund: { loaded: false, loading: false, role: null, items: [], transactions: [], balance: 0, reserved: 0, available: 0, total_in: 0, total_out: 0 },
                 fundDenied: false, fundError: '', fundCodeInput: '',
                 touchStartY: 0, isPulling: false, pullDistance: 0,
@@ -1212,13 +1242,13 @@
                     if (!code) return;
                     try { sessionStorage.setItem('fund_secret', code); } catch(e) {}
                     this.fundCodeInput = '';
-                    await this.loadFund();
+                    await (this.currentPage === 'docs' ? this.loadDocs() : this.loadFund());
                     if (this.fundDenied) {
                         try { sessionStorage.removeItem('fund_secret'); } catch(e) {}
                         Swal.fire('ไม่พบรหัส', 'รหัสประจำตัวไม่ถูกต้อง', 'error');
                     }
                 },
-                async fundWrite(fn, args, okMsg) {
+                async fundWrite(fn, args, okMsg, reload = 'loadFund') {
                     Swal.fire({ title: 'กำลังบันทึก...', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
                     try {
                         const { data, error } = await db.rpc(fn, { p_auth: this.fundAuth(), ...args });
@@ -1226,10 +1256,52 @@
                         if (!data || data.status !== 'OK') { Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบเท่านั้นที่แก้ไขได้', 'error'); return; }
                         Swal.close();
                         this.showToast(okMsg, 'success');
-                        await this.loadFund();
+                        await this[reload]();
                     } catch(e) {
                         Swal.fire('Error', 'บันทึกไม่สำเร็จ: ' + (e.message || e), 'error');
                     }
+                },
+                docHost(u) { try { return new URL(u).hostname; } catch(e) { return u; } },
+                async loadDocs() {
+                    if (!db || !this.user.id) return;
+                    this.docsError = '';
+                    try {
+                        const { data, error } = await db.rpc('docs_get', { p_auth: this.fundAuth() });
+                        if (error) throw error;
+                        if (!data || data.status === 'DENIED') {
+                            this.fundDenied = true;
+                            this.docsData = { ...this.docsData, loaded: false, role: null };
+                        } else {
+                            this.fundDenied = false;
+                            this.docsData = { ...data, loaded: true, loading: false };
+                        }
+                    } catch(e) {
+                        console.error('[RPCA79] loadDocs error:', e);
+                        this.docsError = 'โหลดเอกสารไม่ได้ (' + (e.message || 'ไม่ทราบสาเหตุ') + ') — หากเพิ่งติดตั้ง ให้รัน supabase_docs.sql ก่อน';
+                    }
+                },
+                async editDoc(d = null) {
+                    const e = s => this.escHtml(s);
+                    const inp = 'class="swal2-input" style="margin:6px 0;width:100%;box-sizing:border-box"';
+                    const { value } = await Swal.fire({
+                        title: d ? 'แก้ไขเอกสาร' : 'เพิ่มเอกสาร',
+                        html: `<input id="fd-title" ${inp} placeholder="ชื่อเอกสาร" value="${e(d && d.title)}">`
+                            + `<input id="fd-url" ${inp} type="url" placeholder="ลิงก์ (เช่น Google Drive)" value="${e(d && d.url)}">`
+                            + `<input id="fd-order" ${inp} type="number" min="0" step="1" placeholder="ลำดับที่แสดง (เว้นว่าง = ต่อท้าย)" value="${d ? e(d.sort_order) : ''}">`,
+                        showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#2563eb',
+                        preConfirm: () => {
+                            const title = document.getElementById('fd-title').value.trim();
+                            const url = document.getElementById('fd-url').value.trim();
+                            if (!title) { Swal.showValidationMessage('กรุณากรอกชื่อเอกสาร'); return false; }
+                            if (!/^https?:\/\//i.test(url)) { Swal.showValidationMessage('ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://'); return false; }
+                            return { id: d ? d.id : null, title, url, sort_order: document.getElementById('fd-order').value };
+                        }
+                    });
+                    if (value) await this.fundWrite('docs_save', { p_doc: value }, 'บันทึกเรียบร้อย', 'loadDocs');
+                },
+                async deleteDoc(d) {
+                    const r = await Swal.fire({ title: 'ลบเอกสารนี้?', text: d.title, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'ลบ', cancelButtonText: 'ยกเลิก' });
+                    if (r.isConfirmed) await this.fundWrite('docs_delete', { p_id: d.id }, 'ลบแล้ว', 'loadDocs');
                 },
                 async editFundItem(kind, it = null) {
                     const isW = kind === 'WELFARE';
@@ -1452,8 +1524,8 @@
                     this.initRealtime();
                     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.fetchData(); });
                     this.initLiff();
-                    this.$watch('currentPage', p => { if (p === 'fund') this.loadFund(); });
-                    this.$watch('lineProfile', () => { if (this.currentPage === 'fund') this.loadFund(); });
+                    this.$watch('currentPage', p => { if (p === 'fund') this.loadFund(); else if (p === 'docs') this.loadDocs(); });
+                    this.$watch('lineProfile', () => { if (this.currentPage === 'fund') this.loadFund(); else if (this.currentPage === 'docs') this.loadDocs(); });
                     setInterval(() => { if (!document.hidden) this.fetchData(); }, 60000);
                 },
 
