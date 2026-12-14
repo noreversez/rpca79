@@ -743,50 +743,6 @@
                     </template>
                 </div>
 
-                <!-- ใช้เงินรุ่นในโอกาสใด -->
-                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-violet-500"></i> ใช้เงินรุ่นในโอกาสใด</h3>
-                        <button x-show="fundIsAdmin" @click="editFundItem('PURPOSE')" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
-                    </div>
-                    <div x-show="fund.items.filter(i => i.kind === 'PURPOSE').length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีรายการ</div>
-                    <div class="space-y-2">
-                        <template x-for="it in fund.items.filter(i => i.kind === 'PURPOSE')" :key="it.id">
-                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-700/40 p-4" :class="it.active ? '' : 'opacity-50'">
-                                <div class="font-bold text-slate-800 dark:text-white" x-text="it.title"></div>
-                                <p x-show="it.description" class="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line" x-text="it.description"></p>
-                                <div x-show="fundIsAdmin" class="flex gap-3 mt-2 text-xs font-bold">
-                                    <button @click="editFundItem('PURPOSE', it)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
-                                    <button @click="deleteFundItem(it)" class="text-red-500 hover:text-red-700">ลบ</button>
-                                    <span x-show="!it.active" class="text-slate-400">(ซ่อนจากสมาชิก)</span>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </section>
-
-                <!-- เงื่อนไขการช่วยเหลือ -->
-                <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2"><i data-lucide="scale" class="w-5 h-5 text-sky-500"></i> เงื่อนไขการช่วยเหลือ</h3>
-                        <button x-show="fundIsAdmin" @click="editFundItem('CONDITION')" class="text-xs font-bold text-white bg-green-500 hover:bg-green-600 px-3 py-1.5 rounded-lg transition">+ เพิ่ม</button>
-                    </div>
-                    <div x-show="fund.items.filter(i => i.kind === 'CONDITION').length === 0" class="text-sm text-slate-400 py-4 text-center">ยังไม่มีเงื่อนไข</div>
-                    <div class="space-y-2">
-                        <template x-for="it in fund.items.filter(i => i.kind === 'CONDITION')" :key="it.id">
-                            <div class="rounded-2xl bg-slate-50 dark:bg-slate-700/40 p-4" :class="it.active ? '' : 'opacity-50'">
-                                <div class="font-bold text-slate-800 dark:text-white" x-text="it.title"></div>
-                                <p x-show="it.description" class="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line" x-text="it.description"></p>
-                                <div x-show="fundIsAdmin" class="flex gap-3 mt-2 text-xs font-bold">
-                                    <button @click="editFundItem('CONDITION', it)" class="text-blue-500 hover:text-blue-700">แก้ไข</button>
-                                    <button @click="deleteFundItem(it)" class="text-red-500 hover:text-red-700">ลบ</button>
-                                    <span x-show="!it.active" class="text-slate-400">(ซ่อนจากสมาชิก)</span>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </section>
-
                 <!-- การเรียกเก็บเงิน -->
                 <section class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 p-5">
                     <div class="flex items-center justify-between mb-3">
@@ -1363,25 +1319,26 @@
                     const inLine = /Line\//i.test(ua);
                     const ios = /iPhone|iPad|iPod/i.test(ua);
                     const android = /Android/i.test(ua);
-                    const ol = items => `<ol style="text-align:left;padding-left:20px;margin:6px 0;line-height:1.7">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
-                    const iosBlock = `<div style="margin-top:12px"><b>iPhone / iPad (Safari)</b>${ol([
-                        'เปิดลิงก์นี้ใน <b>Safari</b>',
-                        'กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่างจอ',
-                        'เลื่อนลงแล้วเลือก <b>เพิ่มลงในหน้าจอโฮม</b> (Add to Home Screen)',
-                        'กด <b>เพิ่ม</b> มุมขวาบน'
-                    ])}</div>`;
-                    const androidBlock = `<div style="margin-top:12px"><b>Android (Chrome)</b>${ol([
-                        'เปิดลิงก์นี้ใน <b>Chrome</b>',
-                        'กดเมนู <b>⋮</b> มุมขวาบน',
-                        'เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>',
-                        'กด <b>ติดตั้ง</b>'
-                    ])}</div>`;
-                    const lineWarn = inLine ? `<div style="background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;text-align:left;font-size:14px;margin-bottom:4px">⚠️ ตอนนี้เปิดอยู่ในแอป LINE ซึ่งติดตั้งจากตรงนี้ไม่ได้ กดปุ่ม <b>⋯</b> มุมขวาบน แล้วเลือก <b>เปิดในเบราว์เซอร์</b> (Safari / Chrome) ก่อน แล้วทำตามขั้นตอนด้านล่าง</div>` : '';
-                    const note = `<div style="margin-top:12px;font-size:12px;color:#64748b;text-align:left">เปิดครั้งแรกจากไอคอนบนหน้าจอโฮม อาจต้องเข้าสู่ระบบอีกหนึ่งครั้ง</div>`;
+                    const step = (n, html) => `<div style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:8px 0;font-size:15px;line-height:1.5"><span style="font-size:22px;line-height:1.2">${n}</span><span>${html}</span></div>`;
+                    const card = (title, steps) => `<div style="background:#f1f5f9;color:#0f172a;border-radius:16px;padding:12px 14px;margin-top:12px"><div style="font-weight:800;text-align:left;font-size:16px">${title}</div>${steps.map((s, i) => step(['1️⃣', '2️⃣', '3️⃣', '4️⃣'][i], s)).join('')}</div>`;
+                    const iosBlock = card('🍎 iPhone / iPad', [
+                        '🧭 เปิดเว็บนี้ด้วย <b>Safari</b>',
+                        '📤 แตะปุ่ม <b>แชร์</b> (รูปสี่เหลี่ยมมีลูกศรชี้ขึ้น) ด้านล่างจอ',
+                        '➕ เลื่อนลงแล้วแตะ <b>เพิ่มลงในหน้าจอโฮม</b>',
+                        '✅ แตะ <b>เพิ่ม</b> มุมขวาบน เสร็จแล้ว!'
+                    ]);
+                    const androidBlock = card('🤖 Android', [
+                        '🌐 เปิดเว็บนี้ด้วย <b>Chrome</b>',
+                        '⋮ แตะเมนู <b>สามจุด</b> มุมขวาบน',
+                        '📲 แตะ <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>',
+                        '✅ แตะ <b>ติดตั้ง</b> เสร็จแล้ว!'
+                    ]);
+                    const lineWarn = inLine ? `<div style="background:#fef3c7;color:#92400e;border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5">⚠️ ตอนนี้เปิดอยู่ใน <b>แอป LINE</b> ติดตั้งจากตรงนี้ไม่ได้<br>👉 แตะ <b>⋯</b> มุมขวาบน แล้วเลือก <b>เปิดในเบราว์เซอร์</b> ก่อน จากนั้นทำตามขั้นตอนด้านล่าง</div>` : '';
+                    const note = `<div style="margin-top:12px;font-size:13px;color:#64748b;text-align:left">💡 เปิดครั้งแรกจากไอคอนบนหน้าจอโฮม อาจต้องเข้าสู่ระบบอีก 1 ครั้ง</div>`;
                     Swal.fire({
-                        title: 'ติดตั้งบนหน้าจอโฮม',
+                        title: '📱 ติดตั้งบนหน้าจอโฮม',
                         html: lineWarn + (ios ? iosBlock : android ? androidBlock : iosBlock + androidBlock) + note,
-                        confirmButtonText: 'เข้าใจแล้ว', confirmButtonColor: '#2563eb'
+                        confirmButtonText: 'เข้าใจแล้ว 👍', confirmButtonColor: '#2563eb'
                     });
                 },
 
@@ -1428,19 +1385,17 @@
                 },
                 async editFundItem(kind, it = null) {
                     const isW = kind === 'WELFARE';
-                    const simple = kind === 'PURPOSE' || kind === 'CONDITION';   // หัวข้อ + รายละเอียดอย่างเดียว
-                    const label = { COLLECTION: 'การเรียกเก็บเงิน', WELFARE: 'สวัสดิการ', PURPOSE: 'โอกาสที่ใช้เงินรุ่น', CONDITION: 'เงื่อนไขการช่วยเหลือ' }[kind];
                     const v = it || {};
                     const e = s => this.escHtml(s);
                     const inp = 'class="swal2-input" style="margin:6px 0;width:100%;box-sizing:border-box"';
                     const area = 'class="swal2-textarea" style="margin:6px 0;width:100%;box-sizing:border-box"';
                     const { value } = await Swal.fire({
-                        title: (it ? 'แก้ไข' : 'เพิ่ม') + label,
+                        title: (it ? 'แก้ไข' : 'เพิ่ม') + (isW ? 'สวัสดิการ' : 'การเรียกเก็บเงิน'),
                         html: `<input id="fi-title" ${inp} placeholder="หัวข้อ" value="${e(v.title)}">`
-                            + (simple ? '' : `<input id="fi-amount" ${inp} type="number" inputmode="decimal" min="0" step="any" placeholder="${isW ? 'วงเงินช่วยเหลือ (บาท)' : 'จำนวนเงินต่อคน (บาท)'}" value="${v.amount == null ? '' : e(v.amount)}">`)
-                            + ((isW || simple) ? '' : `<input id="fi-due" ${inp} type="date" value="${e(v.due_date || '')}">`)
-                            + `<textarea id="fi-desc" ${area} rows="${simple ? 4 : 2}" placeholder="รายละเอียด">${e(v.description)}</textarea>`
-                            + (simple ? '' : `<textarea id="fi-cond" ${area} rows="3" placeholder="เงื่อนไข">${e(v.conditions)}</textarea>`)
+                            + `<input id="fi-amount" ${inp} type="number" inputmode="decimal" min="0" step="any" placeholder="${isW ? 'วงเงินช่วยเหลือ (บาท)' : 'จำนวนเงินต่อคน (บาท)'}" value="${v.amount == null ? '' : e(v.amount)}">`
+                            + (isW ? '' : `<input id="fi-due" ${inp} type="date" value="${e(v.due_date || '')}">`)
+                            + `<textarea id="fi-desc" ${area} rows="2" placeholder="รายละเอียด">${e(v.description)}</textarea>`
+                            + `<textarea id="fi-cond" ${area} rows="3" placeholder="เงื่อนไข">${e(v.conditions)}</textarea>`
                             + `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input id="fi-active" type="checkbox" ${v.active === false ? '' : 'checked'}> แสดงให้สมาชิกเห็น</label>`,
                         showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#2563eb',
                         preConfirm: () => {
@@ -1448,10 +1403,10 @@
                             if (!title) { Swal.showValidationMessage('กรุณากรอกหัวข้อ'); return false; }
                             return {
                                 id: it ? it.id : null, kind, title,
-                                amount: simple ? '' : document.getElementById('fi-amount').value,
-                                due_date: (isW || simple) ? '' : document.getElementById('fi-due').value,
+                                amount: document.getElementById('fi-amount').value,
+                                due_date: isW ? '' : document.getElementById('fi-due').value,
                                 description: document.getElementById('fi-desc').value,
-                                conditions: simple ? '' : document.getElementById('fi-cond').value,
+                                conditions: document.getElementById('fi-cond').value,
                                 active: document.getElementById('fi-active').checked
                             };
                         }
