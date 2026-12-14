@@ -1314,6 +1314,14 @@
                     }
                     this.showInstallGuide();
                 },
+                // เข้าสู่ระบบ LINE อัตโนมัติ เมื่อ: เปิดมาจากปุ่ม "เปิดในเบราว์เซอร์" หรือเปิดจากไอคอนหน้าจอโฮมครั้งแรก (ยังไม่มี session)
+                // ลองครั้งเดียวต่อแท็บ (sessionStorage) กันวนลูปถ้าผู้ใช้กดยกเลิกที่หน้า LINE
+                wantAutoLogin() {
+                    if (!LIFF_ID_CONFIGURED) return false;
+                    try { if (sessionStorage.getItem('autoLoginTried') === '1') return false; } catch(e) {}
+                    try { if (liff.isInClient()) return false; } catch(e) {}
+                    return !!(this._autoLogin || this.isStandalone);
+                },
                 isInAppBrowser() {
                     const ua = navigator.userAgent;
                     let inClient = false;
@@ -1326,22 +1334,22 @@
                     const clean = location.origin + location.pathname;      // ตัดพารามิเตอร์ของ LIFF ออก
                     try {
                         if (window.liff && liff.isInClient && liff.isInClient()) {
-                            liff.openWindow({ url: clean, external: true });
+                            liff.openWindow({ url: clean + '?autologin=1', external: true });
                             return;
                         }
                     } catch(e) {}
                     if (/Line\//i.test(ua)) {
                         // เบราว์เซอร์ในแอป LINE: พารามิเตอร์นี้สั่งให้ LINE เปิดลิงก์ในเบราว์เซอร์ภายนอก
-                        location.href = clean + '?openExternalBrowser=1';
+                        location.href = clean + '?openExternalBrowser=1&autologin=1';
                         return;
                     }
                     if (/Android/i.test(ua)) {
                         // WebView อื่นบน Android: ส่ง intent ไปเปิดใน Chrome
                         const u = new URL(clean);
-                        location.href = 'intent://' + u.host + u.pathname + '#Intent;scheme=' + u.protocol.replace(':', '') + ';package=com.android.chrome;end';
+                        location.href = 'intent://' + u.host + u.pathname + '?autologin=1#Intent;scheme=' + u.protocol.replace(':', '') + ';package=com.android.chrome;end';
                         return;
                     }
-                    window.open(clean, '_blank', 'noopener');
+                    window.open(clean + '?autologin=1', '_blank', 'noopener');
                 },
                 showInstallGuide() {
                     const ua = navigator.userAgent;
@@ -1363,8 +1371,8 @@
                         '📲 แตะ <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b>',
                         '✅ แตะ <b>ติดตั้ง</b> เสร็จแล้ว!'
                     ]);
-                    const lineWarn = inApp ? `<div style="background:#fef3c7;color:#92400e;border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5">⚠️ ตอนนี้เปิดอยู่ใน <b>${inLine ? 'แอป LINE' : 'เบราว์เซอร์ในแอป'}</b> ติดตั้งจากตรงนี้ไม่ได้<br>👉 กดปุ่ม <b>🌐 เปิดในเบราว์เซอร์</b> ด้านล่างก่อน แล้วทำตามขั้นตอนที่ขึ้นในเบราว์เซอร์</div>` : '';
-                    const note = `<div style="margin-top:12px;font-size:13px;color:#64748b;text-align:left">💡 เปิดครั้งแรกจากไอคอนบนหน้าจอโฮม อาจต้องเข้าสู่ระบบอีก 1 ครั้ง</div>`;
+                    const lineWarn = inApp ? `<div style="background:#fef3c7;color:#92400e;border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;line-height:1.5">⚠️ ตอนนี้เปิดอยู่ใน <b>${inLine ? 'แอป LINE' : 'เบราว์เซอร์ในแอป'}</b> ติดตั้งจากตรงนี้ไม่ได้<br>👉 กดปุ่ม <b>🌐 เปิดในเบราว์เซอร์</b> ด้านล่างก่อน ระบบจะ <b>เชื่อมต่อ LINE ให้อัตโนมัติ</b> แล้วทำตามขั้นตอนที่ขึ้นในเบราว์เซอร์</div>` : '';
+                    const note = `<div style="margin-top:12px;font-size:13px;color:#64748b;text-align:left">💡 เปิดครั้งแรกจากไอคอนบนหน้าจอโฮม ระบบจะพาไปเชื่อมต่อ LINE ให้เองอัตโนมัติ 1 ครั้ง แค่กดอนุญาต ไม่ต้องกรอกรหัสใหม่</div>`;
                     Swal.fire({
                         title: '📱 ติดตั้งบนหน้าจอโฮม',
                         html: lineWarn + (ios ? iosBlock : android ? androidBlock : iosBlock + androidBlock) + note,
@@ -1632,11 +1640,19 @@
 
 
                 initApp() {
+                    // ?autologin=1 มาจากปุ่ม "เปิดในเบราว์เซอร์" → พาไปเชื่อมต่อ LINE ให้อัตโนมัติ (ดู wantAutoLogin)
+                    const qs = new URLSearchParams(location.search);
+                    this._autoLogin = qs.get('autologin') === '1';
+                    if (qs.has('autologin') || qs.has('openExternalBrowser')) {
+                        qs.delete('autologin'); qs.delete('openExternalBrowser');
+                        const rest = qs.toString();
+                        try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch(e) {}
+                    }
+                    this.setupInstall();
                     this.fetchData();
                     this.initRealtime();
                     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.fetchData(); });
                     this.initLiff();
-                    this.setupInstall();
                     this.$watch('currentPage', p => { if (p === 'fund') this.loadFund(); else if (p === 'docs') this.loadDocs(); });
                     this.$watch('lineProfile', () => { if (this.currentPage === 'fund') this.loadFund(); else if (this.currentPage === 'docs') this.loadDocs(); });
                     setInterval(() => { if (!document.hidden) this.fetchData(); }, 60000);
@@ -2140,6 +2156,11 @@
                                 this.syncLinePicture();
                             }
                         } else {
+                            if (!this.user.id && this.wantAutoLogin()) {
+                                try { sessionStorage.setItem('autoLoginTried', '1'); } catch(e) {}
+                                this.loginWithLine();
+                                return;
+                            }
                             if (this.user && this.user.role !== 'ADMIN' && (!this.user.id || !this.user.lineLinked)) {
                                 this.openLineBindModal();
                             }
