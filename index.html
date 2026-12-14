@@ -616,6 +616,26 @@
 
     <div x-show="adminModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" x-cloak><div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl animate-enter"><h3 class="text-lg font-bold text-slate-800 dark:text-white mb-4" x-text="adminModalAction === 'CREATE' ? 'Add New' : 'Edit Data'"></h3><div class="space-y-4"><div><label class="text-xs font-bold text-slate-500 dark:text-slate-400">ID</label><input x-model="adminFormData.id" :disabled="adminModalAction === 'UPDATE'" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div><div><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Name</label><input x-model="adminFormData.name" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div><div x-show="adminTab === 'users'"><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Code</label><input x-model="adminFormData.code" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div><div x-show="adminTab === 'positions'"><label class="text-xs font-bold text-slate-500 dark:text-slate-400">Region</label><input x-model="adminFormData.region" type="text" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:text-white"></div></div><div class="flex gap-2 mt-6"><button @click="saveAdminData" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-bold text-sm">Save</button><button @click="adminModalOpen = false" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 py-2 rounded-lg font-bold text-sm">Cancel</button></div></div></div>
 
+    <!-- ==================== เอกสารสำคัญของรุ่น ==================== -->
+    <div x-show="currentPage === 'docs'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-1 flex items-center gap-2"><i data-lucide="folder-open" class="w-6 h-6 text-amber-500"></i> เอกสารสำคัญ</h2>
+            <p class="text-xs text-slate-400 mb-4">เอกสารสำคัญของรุ่น กดเพื่อเปิดไฟล์ใน Google Drive</p>
+            <div class="space-y-3">
+                <template x-for="(d, i) in docs" :key="d.url">
+                    <a :href="d.url" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm p-4 hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500 active:scale-[0.99] transition">
+                        <div class="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-slate-800 dark:text-white leading-snug" x-text="d.title"></div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">เปิดใน Google Drive</div>
+                        </div>
+                        <i data-lucide="external-link" class="w-5 h-5 text-slate-300 shrink-0"></i>
+                    </a>
+                </template>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== เงินรุ่น (การเรียกเก็บเงิน / สวัสดิการ / ยอดคงเหลือ) ==================== -->
     <div x-show="currentPage === 'fund'" class="container mx-auto px-4 py-6 pb-28 animate-enter safe-pb">
         <div class="max-w-3xl mx-auto">
@@ -1060,6 +1080,9 @@
             <button @click="switchPage('directory')" class="mobile-nav-item" :class="currentPage === 'directory' ? 'active' : ''">
                 <i data-lucide="book-user"></i><span>ติดต่อ</span>
             </button>
+            <button @click="switchPage('docs')" class="mobile-nav-item" :class="currentPage === 'docs' ? 'active' : ''">
+                <i data-lucide="folder-open"></i><span>เอกสาร</span>
+            </button>
             <button @click="switchPage('fund')" class="mobile-nav-item" :class="currentPage === 'fund' ? 'active' : ''">
                 <i data-lucide="wallet"></i><span>เงินรุ่น</span>
             </button>
@@ -1116,6 +1139,11 @@
                 currentPage: 'directory', config: {}, positions: [], users: [],
                 editProfileModalOpen: false, isSavingProfile: false, adminTab: 'users', adminModalOpen: false, adminModalAction: 'CREATE', adminFormData: {id:'', name:'', code:'', region:''}, directoryViewMode: localStorage.getItem('dirViewMode') || 'grid',
                 isInitialLoading: true, loginCode: '',
+                docs: [
+                    { title: 'แต่งตั้ง ร.ต.ต.', url: 'https://drive.google.com/file/d/1bf3zHjhEruMyA-ki9AxNtptGOzwf141-/view' },
+                    { title: 'แต่งตั้ง ร.ต.ท.', url: 'https://drive.google.com/file/d/1W5nFu_L4eV3yQF_4zQYpOlNAoY8nyBAN/view' },
+                    { title: 'คำสั่งให้ไปปฏิบัติหน้าที่', url: 'https://drive.google.com/file/d/1aQyi9RMVQzWo1mZVeWuJpMq2Nyiu8o7c/view' }
+                ],
                 fund: { loaded: false, loading: false, role: null, items: [], transactions: [], balance: 0, reserved: 0, available: 0, total_in: 0, total_out: 0 },
                 fundDenied: false, fundError: '', fundCodeInput: '',
                 touchStartY: 0, isPulling: false, pullDistance: 0,
